@@ -10,7 +10,13 @@ import { CertificateDetail } from "./components/CertificateDetail";
 export type ListFilters = Omit<ListQuery, "page" | "pageSize">;
 
 export function App() {
-  const [actor, setActorState] = useState<Actor>(() => loadSelectedActor());
+  // Set the module-level actor BEFORE first render: child effects (list/courses
+  // fetches) run before this component's effects, so they must already see the token.
+  const [actor, setActorState] = useState<Actor>(() => {
+    const initial = loadSelectedActor();
+    setActor(initial);
+    return initial;
+  });
   const [me, setMe] = useState<MeResponse | null>(null);
   const [meError, setMeError] = useState<unknown>(null);
   const [listVersion, setListVersion] = useState(0);
@@ -19,7 +25,6 @@ export function App() {
   const filtersRef = useRef<ListFilters>({ search: "", courseId: "", status: "", sortBy: "issueDate", order: "desc" });
 
   useEffect(() => {
-    setActor(actor);
     setMe(null);
     setMeError(null);
     let cancelled = false;
@@ -34,6 +39,7 @@ export function App() {
 
   const changeActor = (next: Actor) => {
     saveSelectedActor(next);
+    setActor(next); // synchronously, so the refetches triggered by re-render carry the new token
     setActorState(next);
   };
 
