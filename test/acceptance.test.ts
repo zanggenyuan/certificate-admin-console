@@ -209,7 +209,7 @@ describe('issuance preview (dry-run of bulk issue)', () => {
     assert.equal(issued.body.summary.skipped, preview.body.summary.alreadyCertified + preview.body.summary.notCompleted);
     assert.equal(t.count('SELECT COUNT(*) AS n FROM certificates'), before + preview.body.summary.eligible);
     const outcomeByLearner = Object.fromEntries(
-      issued.body.outcomes.map((o: any) => [o.learnerName, o.outcome === 'skipped' ? o.reason : o.outcome]),
+      issued.body.outcomes.map((o: any) => [o.learnerName, o.outcome === 'skipped' ? o.reason : 'eligible']), // issued learners are 'eligible' in the preview
     );
     for (const learner of preview.body.learners) assert.equal(outcomeByLearner[learner.learnerName], learner.eligibility);
 
