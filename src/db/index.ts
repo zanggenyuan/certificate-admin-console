@@ -44,3 +44,11 @@ export function transaction<T>(db: Db, fn: () => T): T {
     throw error;
   }
 }
+
+/** Typed access to node:sqlite results (it types every row as Record<string, SQLOutputValue>). */
+export function one<T>(value: unknown): T | undefined {
+  return value as unknown as T | undefined;
+}
+export function many<T>(value: unknown): T[] {
+  return value as unknown as T[];
+}

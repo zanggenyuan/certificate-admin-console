@@ -4,8 +4,12 @@
   "private": true,
   "type": "module",
   "description": "Multi-tenant certificate admin console (Ocean AI Labs technical assessment)",
-  "engines": { "node": ">=22.13" },
-  "workspaces": ["web"],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "workspaces": [
+    "web"
+  ],
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev:api\" \"npm run dev -w web\"",
     "dev:api": "tsx watch src/server.ts",
@@ -14,7 +18,7 @@
     "db:reset": "tsx scripts/seed.ts --reset",
     "generate:large": "tsx scripts/generate-large.ts",
     "start": "npm run start:prod",
-    "start:prod": "tsx src/server.ts",
+    "start:prod": "node --disable-warning=ExperimentalWarning --import tsx src/server.ts",
     "test": "node --import tsx --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w web",
     "lint": "eslint .",
