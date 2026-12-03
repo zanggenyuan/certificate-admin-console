@@ -36,7 +36,7 @@ This single command (see `scripts/start.ts`):
 Second command for verification:
 
 ```bash
-npm run verify        # typecheck + lint + acceptance/unit tests (14 tests, A1-A7)
+npm run verify        # typecheck + lint + tests (15 tests: A1-A7 acceptance + unit tests)
 ```
 
 Useful extra commands: `npm run dev` (Vite dev server on :5173 with HMR + API on :3000),
@@ -140,9 +140,11 @@ curl -s -X POST -H "$BOB" -H "$J" -H 'X-Idempotency-Key: west-1' -d '{"courseId"
 # skipped(already_certified): Alex Lee, Tom Becker   skipped(not_completed): Sam O'Connor, Fatima Al-Sayed
 ```
 
-UI: "Bulk issue certificates" → pick a course → **Issue certificates**. The button is disabled while
-the request is in flight, the status line reports the result and the outcomes table lists every
-learner with `issued` / `skipped (reason)` / `failed`.
+UI: "Bulk issue certificates" → pick a course: the panel immediately lists every enrolled learner
+with what will happen (**Will be issued** / **Skipped — already certified** / **Skipped — course not
+completed**, see `GET /api/courses/:id/issuance-preview`) → **Issue certificates**. The button is
+disabled while the request is in flight, the status line reports the result and the outcomes table
+lists every learner with `issued` / `skipped (reason)` / `failed`.
 
 ### A5 — DST and tenant-local date
 
@@ -207,6 +209,8 @@ The audit history shows exactly one `REVOKED` event; repeating the request adds 
   index-friendly and keeps list and CSV consistent.
 * **Streaming export.** The list and the export share one filter/sort builder; `id` is the final
   tie-breaker so the order is total and deterministic.
+* **Issuance preview.** `eligibilityOf()` is the single eligibility rule used by both the dry-run
+  preview (`GET /api/courses/:id/issuance-preview`) and the real bulk issue, so the two cannot drift.
 * **Trade-offs.** A REVOKED certificate does not block re-issuance (only an ACTIVE one does). Revoking
   an already revoked certificate returns 200 with `alreadyRevoked: true` rather than 409. Text cells
   that start with `= + - @` are prefixed with a quote in the CSV to neutralise spreadsheet formulas.
@@ -245,6 +249,11 @@ ai/                          AI interaction evidence  written-answers.md  Sectio
 * **No rate limiting / auth hardening** — explicitly out of scope (no production authentication).
 * 100k generator writes to the configured database by default; use `--db` to keep the quick-start
   dataset separate, or `npm run db:reset` to restore it.
+* **The issuance preview is advisory** (a point-in-time dry run, not a reservation); the operation
+  re-evaluates eligibility when it executes.
+* AI-interaction evidence under `ai/` was packaged after the 60-minute build window at the
+  candidate's direction; the timeline and export limitations are declared in
+  `ai/completeness-declaration.md`.
 
 Nothing from the required product scope (list, bulk issue, detail/revocation/audit, CSV export,
 demo data, generator, one-command start) is missing.
