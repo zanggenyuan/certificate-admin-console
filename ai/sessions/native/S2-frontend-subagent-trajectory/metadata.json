@@ -1,0 +1,245 @@
+{
+  "traceSchema": "openclaw-trajectory",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T04:18:15.914Z",
+  "traceId": "68af8584-0170-4417-a398-1000df94edf6",
+  "sessionId": "68af8584-0170-4417-a398-1000df94edf6",
+  "sessionKey": "agent:main:dashboard:8d8a6a62-6ef8-4af6-8b1c-0247606ed411",
+  "harness": {
+    "type": "openclaw",
+    "name": "OpenClaw",
+    "version": "2026.8.1",
+    "os": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "release": "24.5.0",
+      "label": "macos 15.5 (arm64)"
+    },
+    "runtime": {
+      "node": "v24.18.0"
+    },
+    "invocation": [
+      "~/.nvm/versions/node/v24.18.0/bin/node",
+      "~/.nvm/versions/node/v24.18.0/lib/node_modules/openclaw/dist/index.js",
+      "gateway",
+      "--port",
+      "18789"
+    ],
+    "entrypoint": "~/.nvm/versions/node/v24.18.0/lib/node_modules/openclaw/dist/index.js",
+    "workspaceDir": "$OPENCLAW_STATE_DIR/workspace",
+    "sessionFile": "$OPENCLAW_STATE_DIR/agent:main:dashboard:8d8a6a62-6ef8-4af6-8b1c-0247606ed411"
+  },
+  "model": {
+    "provider": "zai",
+    "name": "glm-5.4",
+    "api": "openai-completions",
+    "fastMode": false,
+    "thinkLevel": "off",
+    "reasoningLevel": "on"
+  },
+  "config": {
+    "redacted": {
+      "meta": {
+        "lastTouchedVersion": "2026.8.1",
+        "migrations": {
+          "modelPolicyAllowlist": true
+        }
+      },
+      "wizard": {
+        "lastRunAt": "2026-08-31T09:00:18.501Z",
+        "lastRunVersion": "2026.8.1",
+        "lastRunCommand": "doctor",
+        "lastRunMode": "local",
+        "securityAcknowledgedAt": "2026-08-31T07:57:57.856Z"
+      },
+      "browser": {
+        "ssrfPolicy": {
+          "dangerouslyAllowPrivateNetwork": true,
+          "allowedHostnames": [
+            "agent-server.llab.intra.xiaojukeji.com",
+            "monitor.xiaojukeji.com"
+          ]
+        },
+        "profiles": {
+          "apply-grab": {
+            "cdpPort": 18801
+          }
+        },
+        "extraArgs": [
+          "--proxy-server=http://127.0.0.1:7890",
+          "--proxy-bypass-list=<-loopback>;*.didichuxing.com;*.[REDACTED: personal email domain];*.xiaojukeji.com"
+        ]
+      },
+      "secrets": {
+        "egressProxy": {
+          "enabled": true
+        }
+      },
+      "auth": {
+        "profiles": {
+          "zai:default": {
+            "provider": "zai",
+            "mode": "api_key"
+          }
+        }
+      },
+      "models": {
+        "mode": "replace",
+        "providers": {
+          "zai": {
+            "baseUrl": "https://open.bigmodel.cn/api/coding/paas/v4",
+            "api": "openai-completions",
+            "models": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            }
+          },
+          "akclaude": {
+            "baseUrl": "https://code-next.akclau.de",
+            "api": "anthropic-messages",
+            "models": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            }
+          },
+          "sub2api": {
+            "baseUrl": "https://sub2api.akclau.de",
+            "api": "anthropic-messages",
+            "models": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            }
+          },
+          "sub2oai": {
+            "baseUrl": "https://sub2api.akclau.de",
+            "api": "openai-responses",
+            "models": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            }
+          }
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": {
+            "primary": "zai/glm-5.4",
+            "fallbacks": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            }
+          },
+          "imageModel": {
+            "primary": "zai/glm-5.3"
+          },
+          "models": {
+            "zai/glm-5.3": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            },
+            "zai/glm-5.3-flash": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            }
+          },
+          "modelPolicy": {
+            "allow": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            }
+          },
+          "workspace": "$WORKSPACE_DIR",
+          "compaction": {
+            "mode": "safeguard"
+          },
+          "maxConcurrent": 10,
+          "subagents": {
+            "maxConcurrent": 8,
+            "archiveAfterMinutes": 60
+          }
+        },
+        "entries": {
+          "main": {
+            "tools": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            }
+          }
+        }
+      },
+      "tools": {
+        "profile": "coding",
+        "alsoAllow": [
+          "browser"
+        ]
+      },
+      "messages": {
+        "ackReactionScope": "group-mentions"
+      },
+      "commands": {
+        "native": "auto",
+        "nativeSkills": "auto",
+        "restart": true
+      },
+      "session": {
+        "dmScope": "per-channel-peer"
+      },
+      "gateway": {
+        "port": 18789,
+        "mode": "local",
+        "bind": "loopback",
+        "auth": {
+          "mode": "token"
+        },
+        "tailscale": {
+          "mode": "off"
+        },
+        "nodes": {
+          "commands": {
+            "deny": {
+              "truncated": true,
+              "reason": "trajectory-depth-limit",
+              "limitDepth": 6
+            }
+          }
+        }
+      },
+      "memory": {
+        "search": {
+          "provider": "openai-compatible",
+          "remote": {
+            "baseUrl": "https://open.bigmodel.cn/api/paas/v4"
+          },
+          "model": "embedding-3"
+        }
+      },
+      "mcp": {
+        "servers": {
+          "web-search-prime": {
+            "url": "https://open.bigmodel.cn/api/mcp/web_search_prime/mcp",
+            "transport": "streamable-http",
+            "headers": "[Truncated]",
+            "requestTimeoutMs": 30000
+          }
+        }
+      },
+      "skills": "[Truncated]",
+      "plugins": "[Truncated]"
+    },
+    "runtime": "[Truncated]"
+  },
+  "plugins": "[Truncated]",
+  "skills": "[Truncated]",
+  "prompting": "[Truncated]",
+  "redaction": "[Truncated]",
+  "metadata": "[Truncated]"
+}

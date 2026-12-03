@@ -1,0 +1,86 @@
+{
+  "traceSchema": "openclaw-trajectory",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T04:18:14.049Z",
+  "traceId": "f932fca1-8fa7-4c2d-8122-f94fe3bc26bc",
+  "sessionId": "f932fca1-8fa7-4c2d-8122-f94fe3bc26bc",
+  "sessionKey": "agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa",
+  "finalStatus": "interrupted",
+  "aborted": true,
+  "externalAbort": true,
+  "timedOut": false,
+  "idleTimedOut": false,
+  "timedOutDuringCompaction": false,
+  "timedOutDuringToolExecution": false,
+  "timedOutByRunBudget": false,
+  "promptError": "This operation was aborted | 20",
+  "promptErrorSource": "prompt",
+  "usage": {
+    "input": 54484,
+    "output": 26794,
+    "cacheRead": 86336,
+    "reasoningTokens": 24180,
+    "total": 167614
+  },
+  "promptCache": {
+    "lastCallUsage": {
+      "input": 20986,
+      "output": 10322,
+      "cacheRead": 59904,
+      "cacheWrite": 0,
+      "reasoningTokens": 8739,
+      "total": 91212
+    },
+    "lastCacheTouchAt": 1796270488538
+  },
+  "compactionCount": 0,
+  "assistantTexts": [],
+  "stopReason": "aborted",
+  "finalPromptText": "the build window closed now, exactly within 1 h, we do the rest of our work, the github email is : jiangongmingli@gmail.com\nfor remote I have already logged in to my github account in browser with openclaw profile, you could just create a public repo there and push what we built\nfor redaction choice, yeah, shadow the personal email\nyeah, write the declaration faithfully\nand give me what's next",
+  "itemLifecycle": {
+    "startedCount": 8,
+    "completedCount": 8,
+    "activeCount": 0
+  },
+  "toolMetas": [
+    {
+      "toolName": "read",
+      "meta": "from ~/.nvm/versions/node/v24.18.0/lib/node_modules/openclaw/skills/github/SKILL.md",
+      "replaySafe": true,
+      "toolCallId": "call_af5af899c2dc429a90f539ba",
+      "isError": false
+    },
+    {
+      "toolName": "github_identity_status",
+      "replaySafe": false,
+      "toolCallId": "call_be10b7fcb6004ac7a04f8d60",
+      "isError": false
+    },
+    {
+      "toolName": "exec",
+      "meta": "run python3 inline script (heredoc)",
+      "replaySafe": false,
+      "toolCallId": "call_c4425e2268c243cb983ae00d",
+      "isError": false
+    },
+    {
+      "toolName": "exec",
+      "meta": "run date → list git branches → run git remote → print text → run git config → print text → run git config → print text → run command gh → run gh -> show first 1 line → run gh auth -> show first 12 lines of === ssh to github (no known_hosts changes) (+1 steps) → run ssh -> show first 3 lines of === full log (author time) → view git history -> show echo → run git grep -> show first 12 lines (+1 steps) → print text → run git ls-files -> show first 6 lines of === .gitignore (+2 steps) → show .gitignore → print lines 8-20 from /tmp/interview/prd.txt → search \"REDACTED\" in /tmp/interview/prd.txt -> show first 6 lines of === README mentions of ai/ evidence → search \"ai/|written-answers|session-index|completeness|decision-log\" in README.md -> run cut (in ~/Documents/certificate-admin-console)",
+      "replaySafe": false,
+      "toolCallId": "call_954fe8b10f504f4a84829f68",
+      "isError": false
+    },
+    {
+      "toolName": "exec",
+      "meta": "print text → print lines 112-116 from /tmp/interview/prd.txt → search \"confidential|nda|do not share|public\" in /tmp/interview/prd.txt -> run cut → run python3 inline script (heredoc) (in ~/Documents/certificate-admin-console)",
+      "replaySafe": false,
+      "toolCallId": "call_50b1575fec0a4ebcb2046f36",
+      "isError": false
+    }
+  ],
+  "didSendViaMessagingTool": false,
+  "successfulCronAdds": 0,
+  "messagingToolSentTexts": [],
+  "messagingToolSentMediaUrls": [],
+  "messagingToolSentTargets": []
+}

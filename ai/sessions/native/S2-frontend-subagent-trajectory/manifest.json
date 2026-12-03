@@ -1,0 +1,53 @@
+{
+  "traceSchema": "openclaw-trajectory",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T04:18:15.914Z",
+  "traceId": "68af8584-0170-4417-a398-1000df94edf6",
+  "sessionId": "68af8584-0170-4417-a398-1000df94edf6",
+  "sessionKey": "agent:main:dashboard:8d8a6a62-6ef8-4af6-8b1c-0247606ed411",
+  "workspaceDir": "$WORKSPACE_DIR",
+  "leafId": "8dfe3e89-657c-484f-8953-7db18939160e",
+  "eventCount": 315,
+  "runtimeEventCount": 21,
+  "transcriptEventCount": 294,
+  "sourceFiles": {
+    "session": "agent:…d411"
+  },
+  "supplementalFiles": [
+    "metadata.json",
+    "artifacts.json",
+    "prompts.json"
+  ],
+  "contents": [
+    {
+      "path": "metadata.json",
+      "mediaType": "application/json",
+      "bytes": 6528
+    },
+    {
+      "path": "artifacts.json",
+      "mediaType": "application/json",
+      "bytes": 1273
+    },
+    {
+      "path": "prompts.json",
+      "mediaType": "application/json",
+      "bytes": 2400
+    },
+    {
+      "path": "events.jsonl",
+      "mediaType": "application/x-ndjson",
+      "bytes": 518770
+    },
+    {
+      "path": "session-branch.json",
+      "mediaType": "application/json",
+      "bytes": 23249
+    },
+    {
+      "path": "system-prompt.txt",
+      "mediaType": "text/plain; charset=utf-8",
+      "bytes": 37
+    }
+  ]
+}
