@@ -1,6 +1,6 @@
-# S1 - main session (lead agent) - readable transcript (part 4/4)
+# S1 - main session (lead agent) - readable transcript (part 4/5)
 
-Generated 2026-12-03T12:18:09+08:00 by `ai/scripts/package_evidence.py`. Times are Asia/Shanghai (UTC+08:00). Every event of the session is rendered here in order. Nothing is filtered except (a) the model's hidden reasoning blocks, shown as _[omitted …]_, and (b) the narrow redactions counted in `ai/redaction-log.md`.
+Generated 2026-12-03T12:28:55+08:00 by `ai/scripts/package_evidence.py`. Times are Asia/Shanghai (UTC+08:00). Every event of the session is rendered here in order. Nothing is filtered except (a) the model's hidden reasoning blocks, shown as _[omitted …]_, and (b) the narrow redactions counted in `ai/redaction-log.md`.
 
 | Session key | `agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa` |
 |---|---|
@@ -8,7 +8,7 @@ Generated 2026-12-03T12:18:09+08:00 by `ai/scripts/package_evidence.py`. Times a
 | Tool | OpenClaw agent, WebChat (lead session) |
 | Model (as recorded) | `zai/glm-5.4` |
 | First user message | 2026-12-03T10:58:14+08:00 |
-| Last exported event | 2026-12-03T12:18:09+08:00 |
+| Last exported event | 2026-12-03T12:28:55+08:00 |
 | Source | `ai/sessions/S1-main-transcript.jsonl` (verbatim rows of OpenClaw's session store); native bundle in `ai/sessions/native/S1-main-trajectory/` |
 
 ## Runs (from the native trajectory export)
@@ -2185,4 +2185,1068 @@ date '+%H:%M:%S'
 `timeoutSeconds`:
 ```json
 180
+```
+
+### 12:18:17 - seq 317 - TOOL RESULT `edit` `call_7cd6b262a1484a9a88c64742`
+```
+Successfully replaced 3 block(s) in /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/scripts/package_evidence.py.
+```
+
+`details`:
+```
+{
+ "changed": true,
+ "diff": "     ...\n 185         if keywords:\n 186             self.rules.append((\"personal keyword\",\n 187                                re.compile(r\"\\b(?:%s)\\b\" % \"|\".join(re.escape(k) for k in keywords), re.I),\n 188                                _const(\"[REDACTED: personal keyword]\")))\n+189         names = terms.get(\"third_party_names\", [])\n+190         if names:\n+191             self.rules.append((\"third-party name\",\n+192                                re.compile(r\"\\b(?:%s)\\b\" % \"|\".join(re.escape(k) for k in names), re.I),\n+193                                _const(\"[REDACTED: third-party name]\")))\n 194 \n 195     def text(self, value: str) -> str:\n 196         for label, pattern, repl in self.rules:\n 197             if not pattern.search(value):\n     ...\n 565                        and p.name != \"redaction-log.md\")\n 566     problems = []\n 567     residual_patterns = []\n 568     for group, values in terms.items():\n-564         bounded = group in (\"local_usernames\", \"keywords\")\n+569         bounded = group in (\"local_usernames\", \"keywords\", \"third_party_names\")\n 570         residual_patterns += [(t, re.compile((r\"\\b\" if bounded else \"\") + re.escape(t)\n 571                                            + (r\"\\b\" if bounded else \"\"), re.I)) for t in values]\n 572     residual_total = 0\n 573     for path in published:\n     ...\n 644               \"| credential: *** in URL | `user:password@` part of a URL |\",\n 645               \"| credential: *** in key=value | value of a `password/secret/api_key/token`-style assignment |\",\n 646               \"| personal e-mail address / domain | the candidate's work e-mail address and its domain |\",\n 647               \"| third-party e-mail address / domain | the recruiter's e-mail address and its domain |\",\n+648               \"| third-party name | the recruiter's name |\",\n 649               \"| local user name | the macOS account name in paths and in command output |\",\n 650               \"| personal keyword | a few words from the candidate's private notes that the model's \"\n 651               \"reasoning had picked up |\",\n 652               \"| omitted: hidden model reasoning block | the text of `thinking` blocks (see the \"\n     ...",
+ "patch": "--- /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/scripts/package_evidence.py\n+++ /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/scripts/package_evidence.py\n@@ -185,8 +185,13 @@\n         if keywords:\n             self.rules.append((\"personal keyword\",\n                                re.compile(r\"\\b(?:%s)\\b\" % \"|\".join(re.escape(k) for k in keywords), re.I),\n                                _const(\"[REDACTED: personal keyword]\")))\n+        names = terms.get(\"third_party_names\", [])\n+        if names:\n+            self.rules.append((\"third-party name\",\n+                               re.compile(r\"\\b(?:%s)\\b\" % \"|\".join(re.escape(k) for k in names), re.I),\n+                               _const(\"[REDACTED: third-party name]\")))\n \n     def text(self, value: str) -> str:\n         for label, pattern, repl in self.rules:\n             if not pattern.search(value):\n@@ -560,9 +565,9 @@\n                        and p.name != \"redaction-log.md\")\n     problems = []\n     residual_patterns = []\n     for group, values in terms.items():\n-        bounded = group in (\"local_usernames\", \"keywords\")\n+        bounded = group in (\"local_usernames\", \"keywords\", \"third_party_names\")\n         residual_patterns += [(t, re.compile((r\"\\b\" if bounded else \"\") + re.escape(t)\n                                            + (r\"\\b\" if bounded else \"\"), re.I)) for t in values]\n     residual_total = 0\n     for path in published:\n@@ -639,8 +644,9 @@\n               \"| credential: *** in URL | `user:password@` part of a URL |\",\n               \"| credential: *** in key=value | value of a `password/secret/api_key/token`-style assignment |\",\n               \"| personal e-mail address / domain | the candidate's work e-mail address and its domain |\",\n               \"| third-party e-mail address / domain | the recruiter's e-mail address and its domain |\",\n+              \"| third-party name | the recruiter's name |\",\n               \"| local user name | the macOS account name in paths and in command output |\",\n               \"| personal keyword | a few words from the candidate's private notes that the model's \"\n               \"reasoning had picked up |\",\n               \"| omitted: hidden model reasoning block | the text of `thinking` blocks (see the \"\n",
+ "firstChangedLine": 189
+}
+```
+
+### 12:18:17 - seq 318 - TOOL RESULT `exec` `call_e223b340d1f140efb2244d34`
+```
+packager exit: 0
+verification: OK
+  [REDACTED: third-party name]          0
+  [REDACTED: personal keyword]           0
+  [REDACTED: personal keyword]           0
+  [REDACTED: personal keyword]       0
+  [REDACTED: personal keyword]           0
+  [REDACTED: personal keyword]  0
+  [REDACTED: personal keyword]   0
+  [REDACTED: personal keyword]          0
+90ccc8f chore(ai): evidence packager and first complete export of both agent sessions
+zhaoyingzhen <jiangongmingli@gmail.com>
+12:18:17
+```
+
+`details`:
+```
+{
+ "status": "completed",
+ "exitCode": 0,
+ "exitSignal": null,
+ "exitReason": "exit",
+ "durationMs": 8100,
+ "aggregated": "packager exit: 0\nverification: OK\n  [REDACTED: third-party name]          0\n  [REDACTED: personal keyword]           0\n  [REDACTED: personal keyword]           0\n  [REDACTED: personal keyword]       0\n  [REDACTED: personal keyword]           0\n  [REDACTED: personal keyword]  0\n  [REDACTED: personal keyword]   0\n  [REDACTED: personal keyword]          0\n90ccc8f chore(ai): evidence packager and first complete export of both agent sessions\nzhaoyingzhen <jiangongmingli@gmail.com>\n12:18:17",
+ "noOutputTimedOut": false,
+ "cwd": "/Users/[REDACTED: local username]/.openclaw/workspace"
+}
+```
+
+_[omitted: hidden model reasoning (1005 chars) - never shown to the candidate during the session; see ai/completeness-declaration.md]_
+
+### 12:18:26 - seq 319 - ASSISTANT
+```markdown
+Evidence is committed (`90ccc8f`) and clean. Now the old→new hash map (the transcripts quote pre-rewrite hashes, the repo has post-rewrite ones), generated from the backup bundle and verified tree-by-tree.
+```
+
+### 12:18:26 - seq 319 - TOOL CALL `exec` `call_05906c2e07cc4b678b3b6b75`
+`command`:
+```bash
+cd /Users/[REDACTED: local username]/Documents/certificate-admin-console && set -e
+rm -rf /tmp/interview/cac-old
+git clone -q /tmp/interview/cac-pre-rewrite-121125.bundle /tmp/interview/cac-old 2>/dev/null
+python3 - <<'PY'
+import subprocess, csv
+def log(repo, n=None):
+    out=subprocess.run(['git','-C',repo,'log','--reverse','--format=%h\t%H\t%T\t%at\t%s'],capture_output=True,text=True,check=True).stdout.strip().split('\n')
+    rows=[l.split('\t') for l in out]
+    return rows[:n] if n else rows
+old=log('/tmp/interview/cac-old'); new=log('.')[:len(old)]
+assert len(old)==32==len(new), (len(old),len(new))
+for o,n in zip(old,new):
+    assert o[2]==n[2] and o[3]==n[3] and o[4]==n[4], (o[0],n[0])
+owner={r['commit']:r['session'] for r in csv.DictReader(open('ai/commit-session-map.csv'))}
+from datetime import datetime, timezone, timedelta
+TZ=timezone(timedelta(hours=8))
+with open('ai/commit-hash-map.csv','w',newline='',encoding='utf-8') as f:
+    w=csv.writer(f); w.writerow(['old_commit','new_commit','authored_at','subject','session'])
+    for o,n in zip(old,new):
+        w.writerow([o[0],n[0],datetime.fromtimestamp(int(o[3]),TZ).strftime('%Y-%m-%dT%H:%M:%S+08:00'),o[4],owner.get(n[0],'?')])
+print('32 pairs verified: identical trees, author times and subjects')
+for o,n in zip(old,new): print('  %s -> %s  %s  [%s]  %s'%(o[0],n[0],datetime.fromtimestamp(int(o[3]),TZ).strftime('%H:%M:%S'),owner.get(n[0],'?'),o[4][:62]))
+PY
+mkdir -p ai/instructions && cp /Users/[REDACTED: local username]/.openclaw/workspace/AGENTS.md ai/instructions/agent-workspace-AGENTS.md
+rm -rf /tmp/interview/cac-old
+echo "copied agent workspace AGENTS.md -> ai/instructions/ ($(wc -l < ai/instructions/agent-workspace-AGENTS.md | tr -d ' ') lines)"
+echo "--- repo AGENTS.md (project instruction file, tracked since scaffold):"; git log --format='%h %ad %s' --date=format:%H:%M -- AGENTS.md | cat; sed -n '1,12p' AGENTS.md | cut -c1-120
+```
+
+`timeoutSeconds`:
+```json
+60
+```
+
+### 12:18:26 - seq 320 - TOOL RESULT `exec` `call_05906c2e07cc4b678b3b6b75`
+```
+32 pairs verified: identical trees, author times and subjects
+  d00552c -> 87642bd  11:07:18  [S1]  chore: scaffold Fastify + SQLite backend, React/Vite workspace
+  fc64503 -> 95958c6  11:09:49  [S2]  feat(web): app shell, actor selector and typed API client
+  5290427 -> bf0c6bd  11:09:49  [S1]  feat(data): SQLite schema, tenant-local date util and demo see
+  abb31f5 -> 7242cb6  11:09:49  [S1]  chore: lint web sources (scaffold wrongly ignored web/src)
+  854cf2a -> 39325fa  11:09:53  [S2]  feat(web): certificate list with search, filters, sorting, pag
+  d4b3789 -> 3de1769  11:10:40  [S2]  feat(web): certificate detail with revoke confirmation and aud
+  c2e48e9 -> 5ebdb75  11:10:47  [S2]  feat(web): bulk issue panel with disabled duplicate submission
+  4dd9964 -> 4439a71  11:10:58  [S2]  feat(web): CSV export preserving current search and sort
+  61b5fef -> 6f5f80f  11:10:59  [S1]  feat(api): actor token -> tenant scoping, /api/me and /api/cou
+  b0c8da1 -> 5011e56  11:11:16  [S2]  chore(web): polish and fixes
+  f9cdd82 -> ef8790e  11:11:21  [S1]  fix(api): register actor hook and db decorator on the root ins
+  2b7b6ab -> da641f6  11:12:50  [S1]  feat(api): certificate list with search, filters, sorting and 
+  a2d58a0 -> 944a6c7  11:13:04  [S1]  fix(api): apply the sort direction to every column of the issu
+  e5b480e -> b63ea2e  11:13:46  [S1]  feat(api): certificate detail, audit trail and idempotent revo
+  4c10599 -> 0f106d7  11:14:18  [S1]  feat(api): bulk issue with idempotency keys and per-learner ou
+  9a18c8b -> 15540fd  11:15:08  [S1]  feat(api): streaming CSV export preserving search and sort
+  49cdeca -> e578887  11:15:56  [S1]  feat(scripts): generate 100,000 certificate rows for one tenan
+  4ae8a17 -> 93a43a7  11:17:26  [S1]  feat(startup): one-command start serving API + built React app
+  aa71c63 -> f7d92a1  11:20:46  [S2]  chore(web): polish and fixes
+  100354c -> 8ddb15b  11:22:07  [S2]  chore(web): polish and fixes
+  349d481 -> 29bdcc3  11:26:01  [S1]  test: acceptance scenarios A1-A7, tenant-local date/DST unit t
+  94ee7e7 -> f86289b  11:26:18  [S1]  chore: lint/typecheck clean (test typing rule, unchecked index
+  3654a91 -> c04aa11  11:26:55  [S1]  fix(deps): upgrade @fastify/static 8 -> 11 (clears npm audit: 
+  7e357f0 -> b3749ef  11:27:46  [S1]  docs: README - one-command startup, actor tokens, A1-A7 reprod
+  f15067c -> e5e8bba  11:47:17  [S1]  feat(api): issuance preview for a course (dry-run of bulk issu
+  cebec83 -> c0970a7  11:47:51  [S1]  feat(web): show the issuance preview as soon as a course is se
+  0578641 -> b09c60c  11:48:36  [S1]  docs: README - document the issuance preview endpoint
+  cbb4bf2 -> bcc1816  11:48:55  [S1]  test: issuance preview matches bulk issue outcomes and is tena
+  29c6e4b -> a9007bc  11:49:14  [S1]  fix(test): compare preview 'eligible' with outcome 'issued' (l
+  e5e975f -> 9f74c15  11:50:45  [S1]  docs: README - 15 tests, issuance preview in UI/design notes, 
+  888eb32 -> 50122cf  11:51:41  [S1]  docs(ai): decision log - 9 traceable decisions with session, v
+  d82d276 -> 6b6af19  11:55:36  [S1]  docs: written-answers.md - Section 6 answers as written by the
+copied agent workspace AGENTS.md -> ai/instructions/ (133 lines)
+--- repo AGENTS.md (project instruction file, tracked since scaffold):
+87642bd 11:07 chore: scaffold Fastify + SQLite backend, React/Vite workspace, tooling
+# AGENTS.md — instructions for AI coding agents on this repository
+
+This repository is the submission for the Ocean AI Labs Beijing Technical Interview Assessment
+("Certificate Admin Console", version 20261102). It is built from scratch with AI assistance.
+The PRD lives outside the repository; its binding constraints are summarised here so every agent
+session works from the same rules.
+
+## Hard rules (from the PRD)
+
+- Backend: Node + Fastify + SQLite (`node:sqlite`), frontend: React 3 + Vite + TypeScript. No in-memory store.
+- No login UI. The actor is identified only by the `X-Actor-Token` request header. The tenant is always
+  derived from the token server-side; never trust a tenant id sent by the client.
+```
+
+`details`:
+```
+{
+ "status": "completed",
+ "exitCode": 0,
+ "exitSignal": null,
+ "exitReason": "exit",
+ "durationMs": 146,
+ "aggregated": "32 pairs verified: identical trees, author times and subjects\n  d00552c -> 87642bd  11:07:18  [S1]  chore: scaffold Fastify + SQLite backend, React/Vite workspace\n  fc64503 -> 95958c6  11:09:49  [S2]  feat(web): app shell, actor selector and typed API client\n  5290427 -> bf0c6bd  11:09:49  [S1]  feat(data): SQLite schema, tenant-local date util and demo see\n  abb31f5 -> 7242cb6  11:09:49  [S1]  chore: lint web sources (scaffold wrongly ignored web/src)\n  854cf2a -> 39325fa  11:09:53  [S2]  feat(web): certificate list with search, filters, sorting, pag\n  d4b3789 -> 3de1769  11:10:40  [S2]  feat(web): certificate detail with revoke confirmation and aud\n  c2e48e9 -> 5ebdb75  11:10:47  [S2]  feat(web): bulk issue panel with disabled duplicate submission\n  4dd9964 -> 4439a71  11:10:58  [S2]  feat(web): CSV export preserving current search and sort\n  61b5fef -> 6f5f80f  11:10:59  [S1]  feat(api): actor token -> tenant scoping, /api/me and /api/cou\n  b0c8da1 -> 5011e56  11:11:16  [S2]  chore(web): polish and fixes\n  f9cdd82 -> ef8790e  11:11:21  [S1]  fix(api): register actor hook and db decorator on the root ins\n  2b7b6ab -> da641f6  11:12:50  [S1]  feat(api): certificate list with search, filters, sorting and \n  a2d58a0 -> 944a6c7  11:13:04  [S1]  fix(api): apply the sort direction to every column of the issu\n  e5b480e -> b63ea2e  11:13:46  [S1]  feat(api): certificate detail, audit trail and idempotent revo\n  4c10599 -> 0f106d7  11:14:18  [S1]  feat(api): bulk issue with idempotency keys and per-learner ou\n  9a18c8b -> 15540fd  11:15:08  [S1]  feat(api): streaming CSV export preserving search and sort\n  49cdeca -> e578887  11:15:56  [S1]  feat(scripts): generate 100,000 certificate rows for one tenan\n  4ae8a17 -> 93a43a7  11:17:26  [S1]  feat(startup): one-command start serving API + built React app\n  aa71c63 -> f7d92a1  11:20:46  [S2]  chore(web): polish and fixes\n  100354c -> 8ddb15b  11:22:07  [S2]  chore(web): polish and fixes\n  349d481 -> 29bdcc3  11:26:01  [S1]  test: acceptance scenarios A1-A7, tenant-local date/DST unit t\n  94ee7e7 -> f86289b  11:26:18  [S1]  chore: lint/typecheck clean (test typing rule, unchecked index\n  3654a91 -> c04aa11  11:26:55  [S1]  fix(deps): upgrade @fastify/static 8 -> 11 (clears npm audit: \n  7e357f0 -> b3749ef  11:27:46  [S1]  docs: README - one-command startup, actor tokens, A1-A7 reprod\n  f15067c -> e5e8bba  11:47:17  [S1]  feat(api): issuance preview for a course (dry-run of bulk issu\n  cebec83 -> c0970a7  11:47:51  [S1]  feat(web): show the issuance preview as soon as a course is se\n  0578641 -> b09c60c  11:48:36  [S1]  docs: README - document the issuance preview endpoint\n  cbb4bf2 -> bcc1816  11:48:55  [S1]  test: issuance preview matches bulk issue outcomes and is tena\n  29c6e4b -> a9007bc  11:49:14  [S1]  fix(test): compare preview 'eligible' with outcome 'issued' (l\n  e5e975f -> 9f74c15  11:50:45  [S1]  docs: README - 15 tests, issuance preview in UI/design notes, \n  888eb32 -> 50122cf  11:51:41  [S1]  docs(ai): decision log - 9 traceable decisions with session, v\n  d82d276 -> 6b6af19  11:55:36  [S1]  docs: written-answers.md - Section 6 answers as written by the\ncopied agent workspace AGENTS.md -> ai/instructions/ (133 lines)\n--- repo AGENTS.md (project instruction file, tracked since scaffold):\n87642bd 11:07 chore: scaffold Fastify + SQLite backend, React/Vite workspace, tooling\n# AGENTS.md — instructions for AI coding agents on this repository\n\nThis repository is the submission for the Ocean AI Labs Beijing Technical Interview Assessment\n(\"Certificate Admin Console\", version 20261102). It is built from scratch with AI assistance.\nThe PRD lives outside the repository; its binding constraints are summarised here so every agent\nsession works from the same rules.\n\n## Hard rules (from the PRD)\n\n- Backend: Node + Fastify + SQLite (`node:sqlite`), frontend: React 3 + Vite + TypeScript. No in-memory store.\n- No login UI. The actor is identified only by the `X-Actor-Token` request header. The tenant is always\n  derived from the token server-side; never trust a tenant id sent by the client.",
+ "noOutputTimedOut": false,
+ "cwd": "/Users/[REDACTED: local username]/.openclaw/workspace"
+}
+```
+
+_[omitted: hidden model reasoning (13709 chars) - never shown to the candidate during the session; see ai/completeness-declaration.md]_
+
+### 12:19:04 - seq 321 - ASSISTANT
+```markdown
+Hash map verified (32 pairs: identical trees, times and subjects). Writing the corrected decision log and the completeness declaration now — both from verified facts only.
+```
+
+### 12:19:04 - seq 321 - TOOL CALL `exec` `call_835eb25ff076448db379dde4`
+`command`:
+```bash
+cd /Users/[REDACTED: local username]/Documents/certificate-admin-console && python3 -c "
+import json
+m=json.load(open('ai/sessions/native/S1-main-trajectory/manifest.json'))
+print({k:(v if not isinstance(v,(list,dict)) else ('<%s %d>'%(type(v).__name__,len(v)))) for k,v in m.items()})
+print('files[0]:',m['files'][0] if m.get('files') else None)
+" | cut -c1-600; grep -n "^## \|^### " README.md | cut -c1-110; sed -n '226,262p' README.md
+```
+
+`timeoutSeconds`:
+```json
+30
+```
+
+### 12:19:04 - seq 322 - TOOL RESULT `exec` `call_835eb25ff076448db379dde4`
+````
+{'traceSchema': 'openclaw-trajectory', 'schemaVersion': 1, 'generatedAt': '2026-12-03T04:18:14.049Z', 'traceId': 'f932fca1-8fa7-4c2d-8122-f94fe3bc26bc', 'sessionId': 'f932fca1-8fa7-4c2d-8122-f94fe3bc26bc', 'sessionKey': 'agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa', 'workspaceDir': '$WORKSPACE_DIR', 'leafId': '8fe9b068-40b3-4684-8acb-86a51e3681a5', 'eventCount': 530, 'runtimeEventCount': 70, 'transcriptEventCount': 460, 'sourceFiles': '<dict 1>', 'supplementalFiles': '<list 3>', 'contents': '<list 5>'}
+files[0]: None
+10:## Stack
+22:## One-command startup
+45:## Actors (no login UI)
+64:## Demo dataset (seeded on first run)
+77:## API
+98:## Reproducing the acceptance scenarios
+103:### A1 — Tenant isolation (Bob cannot reach East data)
+116:### A2 — Retry safety (same idempotency key, sequential and concurrent)
+128:### A3 — Key misuse (same key, different payload)
+135:### A4 — Learner outcomes
+149:### A5 — DST and tenant-local date
+165:### A6 — Export growth (100,000 rows)
+183:### A7 — Revocation audit
+194:## Design notes
+218:## Project layout
+235:## Known defects, limitations and unfinished work
+  db/                        connection + transaction helper, schema, record writers, demo seed
+  lib/                       tenant-local dates, CSV, validation helpers, paths
+scripts/
+  start.ts                   one-command startup     seed.ts   demo data
+  generate-large.ts          100,000-row generator
+web/                         React app (Vite)        test/     node --test suites
+ai/                          AI interaction evidence  written-answers.md  Section 6 (no AI)
+```
+
+## Known defects, limitations and unfinished work
+
+* **`node:sqlite` is experimental** in Node 24 (stability "release candidate"). It is isolated
+  behind `src/db/` so switching to `better-sqlite3` is a small change. Requires Node >= 22.13.
+* **Per-learner `failed` outcome** is implemented (savepoint per learner, error captured, batch
+  continues) but no acceptance test forces a failure; with SQLite it can only be triggered by an
+  unexpected constraint violation.
+* **Single process.** Idempotency and serial numbers rely on SQLite's write lock, which is correct
+  for any number of processes but was only exercised in one process. No horizontal scale-out story
+  (not in scope).
+* **Export is not a snapshot** with the list request that preceded it; a concurrent issuance can
+  appear in the export.
+* **UI**: dialogs have Esc / close / initial focus but no Tab focus trap; the 100k-row export was
+  verified through the API, not through the browser download; no mobile-specific layout work.
+* **No rate limiting / auth hardening** — explicitly out of scope (no production authentication).
+* 100k generator writes to the configured database by default; use `--db` to keep the quick-start
+  dataset separate, or `npm run db:reset` to restore it.
+* **The issuance preview is advisory** (a point-in-time dry run, not a reservation); the operation
+  re-evaluates eligibility when it executes.
+* AI-interaction evidence under `ai/` was packaged after the 60-minute build window at the
+  candidate's direction; the timeline and export limitations are declared in
+  `ai/completeness-declaration.md`.
+
+Nothing from the required product scope (list, bulk issue, detail/revocation/audit, CSV export,
+demo data, generator, one-command start) is missing.
+````
+
+`details`:
+````
+{
+ "status": "completed",
+ "exitCode": 0,
+ "exitSignal": null,
+ "exitReason": "exit",
+ "durationMs": 57,
+ "aggregated": "{'traceSchema': 'openclaw-trajectory', 'schemaVersion': 1, 'generatedAt': '2026-12-03T04:18:14.049Z', 'traceId': 'f932fca1-8fa7-4c2d-8122-f94fe3bc26bc', 'sessionId': 'f932fca1-8fa7-4c2d-8122-f94fe3bc26bc', 'sessionKey': 'agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa', 'workspaceDir': '$WORKSPACE_DIR', 'leafId': '8fe9b068-40b3-4684-8acb-86a51e3681a5', 'eventCount': 530, 'runtimeEventCount': 70, 'transcriptEventCount': 460, 'sourceFiles': '<dict 1>', 'supplementalFiles': '<list 3>', 'contents': '<list 5>'}\nfiles[0]: None\n10:## Stack\n22:## One-command startup\n45:## Actors (no login UI)\n64:## Demo dataset (seeded on first run)\n77:## API\n98:## Reproducing the acceptance scenarios\n103:### A1 — Tenant isolation (Bob cannot reach East data)\n116:### A2 — Retry safety (same idempotency key, sequential and concurrent)\n128:### A3 — Key misuse (same key, different payload)\n135:### A4 — Learner outcomes\n149:### A5 — DST and tenant-local date\n165:### A6 — Export growth (100,000 rows)\n183:### A7 — Revocation audit\n194:## Design notes\n218:## Project layout\n235:## Known defects, limitations and unfinished work\n  db/                        connection + transaction helper, schema, record writers, demo seed\n  lib/                       tenant-local dates, CSV, validation helpers, paths\nscripts/\n  start.ts                   one-command startup     seed.ts   demo data\n  generate-large.ts          100,000-row generator\nweb/                         React app (Vite)        test/     node --test suites\nai/                          AI interaction evidence  written-answers.md  Section 6 (no AI)\n```\n\n## Known defects, limitations and unfinished work\n\n* **`node:sqlite` is experimental** in Node 24 (stability \"release candidate\"). It is isolated\n  behind `src/db/` so switching to `better-sqlite3` is a small change. Requires Node >= 22.13.\n* **Per-learner `failed` outcome** is implemented (savepoint per learner, error captured, batch\n  continues) but no acceptance test forces a failure; with SQLite it can only be triggered by an\n  unexpected constraint violation.\n* **Single process.** Idempotency and serial numbers rely on SQLite's write lock, which is correct\n  for any number of processes but was only exercised in one process. No horizontal scale-out story\n  (not in scope).\n* **Export is not a snapshot** with the list request that preceded it; a concurrent issuance can\n  appear in the export.\n* **UI**: dialogs have Esc / close / initial focus but no Tab focus trap; the 100k-row export was\n  verified through the API, not through the browser download; no mobile-specific layout work.\n* **No rate limiting / auth hardening** — explicitly out of scope (no production authentication).\n* 100k generator writes to the configured database by default; use `--db` to keep the quick-start\n  dataset separate, or `npm run db:reset` to restore it.\n* **The issuance preview is advisory** (a point-in-time dry run, not a reservation); the operation\n  re-evaluates eligibility when it executes.\n* AI-interaction evidence under `ai/` was packaged after the 60-minute build window at the\n  candidate's direction; the timeline and export limitations are declared in\n  `ai/completeness-declaration.md`.\n\nNothing from the required product scope (list, bulk issue, detail/revocation/audit, CSV export,\ndemo data, generator, one-command start) is missing.",
+ "noOutputTimedOut": false,
+ "cwd": "/Users/[REDACTED: local username]/.openclaw/workspace"
+}
+````
+
+_[omitted: hidden model reasoning (15366 chars) - never shown to the candidate during the session; see ai/completeness-declaration.md]_
+
+### 12:20:07 - seq 323 - TOOL CALL `write` `call_39324a3e9b374ff9a619401c`
+`content` -> `/Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md`:
+```markdown
+# AI decision log
+
+Trace of the material decisions made while building the Certificate Admin Console with AI, as
+required by PRD section 5 ("Complete AI Interaction Evidence"). Every entry links the decision to
+the AI session, the verification evidence and the commit(s). The mistakes below are real: each one
+is visible in the git history and in the exported transcripts under `ai/sessions/`. Nothing was
+fabricated.
+
+The first version of this file was written at 11:51 CST, inside the 60-minute window
+(commit `50122cf`). It was rewritten after the window, at 12:20 CST, from the complete transcripts:
+D2 and D5 were wrong in the first version (see "Corrections to the first version" at the end). The
+first version remains in git history.
+
+## Sessions
+
+| Alias | OpenClaw session | Tool / model | Exports |
+|---|---|---|---|
+| `S1` | `agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa` (sessionId `f932fca1-8fa7-4c2d-8122-f94fe3bc26bc`) | OpenClaw agent (WebChat), lead session, `zai/glm-5.4` | `ai/sessions/S1-main-transcript.jsonl`, `S1-main-session-part1..4.md`, `native/S1-main-trajectory/` |
+| `S2` | `agent:main:dashboard:8d8a6a62-6ef8-4af6-8b1c-0247606ed411` (sessionId `68af8584-0170-4417-a398-1000df94edf6`) | OpenClaw subagent spawned by `S1` at 11:07:28, isolated context, `zai/glm-5.4` | `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `S2-frontend-subagent-session-part1..2.md`, `native/S2-frontend-subagent-trajectory/` |
+
+Which session made which commit: `ai/commit-session-map.csv` (24 by `S1`, 8 by `S2`, each matched
+to its `git commit` command). Times below are Asia/Shanghai on 2026-12-03 and can be looked up in
+the readable transcripts by that time.
+
+Hashes in this file are the final ones. The transcripts were recorded before the author e-mail of
+all commits was changed, so they quote different hashes for the same commits;
+`ai/commit-hash-map.csv` maps old to new.
+
+## Summary
+
+| # | Type | Decision | Session | Verification evidence | Commit(s) |
+|---|---|---|---|---|---|
+| D1 | Accepted AI proposal | Bulk-issue idempotency as one `BEGIN IMMEDIATE` transaction with a payload hash, plus a partial unique index | S1 | tests A2/A3; README steps re-run on a fresh instance at 11:50 | `0f106d7` |
+| D2 | Accepted AI proposal | Frontend built by a subagent in parallel, against a written contract | S1, S2 | typecheck + build gate on every S2 commit; lead's API and browser checks | 8 commits, listed below |
+| D3 | Corrected AI mistake | Hook and decorator registered in a Fastify child plugin: every `/api` route returned 500 | S1 | smoke output 11:10:57, `SMOKE OK` after the fix | `6f5f80f` → `ef8790e` |
+| D4 | Corrected AI mistake | Sort direction applied to the last column of a two-column sort key | S1 | smoke output 11:12:33 and 11:12:50 | `da641f6` → `944a6c7` |
+| D5 | Corrected AI mistake (subagent's code; found by the lead, fixed by the subagent) | First page load sent requests before the actor token was set: 401 in every panel | S1 found, S2 fixed | S1 browser test 11:17; S2 production-bundle check 11:21; lead re-test 11:31 | `8ddb15b` |
+| D6 | Corrected AI mistake | 100k generator violated the one-active-certificate-per-learner rule | S1 | `UNIQUE constraint failed` at 11:15:37; fixed at 11:15:41 | `e578887` |
+| D7 | Corrected AI mistake | A commit was made although the new test failed | S1 | output at 11:48:36 (`pass 14`, `fail 1`) followed by the commit; fix at 11:49:00 | `bcc1816` → `a9007bc` |
+| D8 | Candidate feedback, accepted | Show who would be issued or skipped as soon as a course is selected | S1 | browser check 11:47:57–11:48:03; test | `e5e8bba`, `c0970a7`, `b09c60c`, `bcc1816`, `a9007bc` |
+| D9 | Scope and design trade-offs | `node:sqlite`; tenant-local date stored on the row; idempotent revoke; CSV date column | S1 | README A5–A7 reproduction; `npm audit` 0 vulnerabilities | `bf0c6bd`, `b63ea2e`, `15540fd`, `c04aa11` |
+| D10 | Tooling decision (after the window) | The native export drops tool commands, so the evidence is a verified snapshot dump with narrow redactions | S1 | `ai/redaction-log.md` | `90ccc8f` |
+
+## Details
+
+### D1 — Accepted: one transaction for check-then-execute idempotency
+**Proposal (S1, planning report at 11:03, approved by the candidate at 11:06):** store
+`(tenant, idempotency_key)` together with a hash of the request; look up the key, detect a payload
+conflict, issue the certificates and store the outcome inside a single `BEGIN IMMEDIATE`
+transaction; add `UNIQUE ... WHERE status = 'ACTIVE'` as a database-level guard.
+**Why accepted:** writers serialise on SQLite's write lock, so concurrent retries of the same key
+cannot interleave, and the unique index makes double issuance impossible even if the service logic
+is wrong.
+**Verification:** A2 (same key twice, and five concurrent calls, give one operation with an identical
+response) and A3 (same key with another course gives 409 and leaves the first result untouched) in
+`test/acceptance.test.ts`; the README steps were re-run by hand at 11:50.
+**Commit:** `0f106d7`.
+
+### D2 — Accepted: a subagent builds the frontend in parallel
+**Proposal (S1):** the lead builds the backend while a child session builds `web/` strictly against
+a written contract (endpoints and types, demo tokens, ownership of `web/**` only, one commit per
+feature, typecheck and build must pass before each commit). The candidate asked for this at
+11:06:16 ("for parallelization, you could use a subagent"). The task is in
+`ai/frontend-subagent-task.md`.
+**Why accepted:** it halves the wall-clock time of a 45-minute build; the contract lets the two
+halves be verified independently.
+**Verification:** S2 gated every commit on typecheck and build; at least two attempts were blocked
+by that gate and fixed before committing (S2 transcript, 11:10:40 and 11:10:47). The lead then ran
+`npm run verify`, API smoke checks and browser tests against the production build.
+**Known cost:** two agents committing to one working tree needed a lock-aware commit helper
+(`f7d92a1`'s sibling commit `8ddb15b` came from that helper). S2's browser checks used the Vite
+development server and did not reveal a defect that only exists in the production build (D5).
+**Commits (all by S2):** `95958c6`, `39325fa`, `3de1769`, `5ebdb75`, `4439a71`, `5011e56`,
+`f7d92a1`, `8ddb15b`.
+
+### D3 — Corrected: every `/api` route returned 500
+**Mistake (S1):** `addHook` and `decorate('db')` were called inside `app.register(child)`. Fastify
+scopes hooks and decorators to the plugin instance, so the sibling route plugins never saw them.
+**How it was found and why it was committed anyway:** the smoke script printed `no token 500`,
+`bad token 500` and `internal_error 500` for the authenticated routes at 11:10:57, but nothing in
+the script asserted on those lines, and the same command went on to commit (`6f5f80f`).
+**Fix (22 seconds later):** register the hook and the decorator on the root instance; the smoke
+script then ended with `SMOKE OK` (`ef8790e`). Acceptance tests later assert status codes directly.
+**Commits:** `6f5f80f` (broken) → `ef8790e` (fix).
+
+### D4 — Corrected: the default listing was not descending
+**Mistake (S1):** the `issueDate` sort key has two columns (local date, local time); the direction
+was appended to the last column only, giving "date ascending, time descending".
+**How it was found:** the smoke output at 11:12:33 printed the default (`desc`) listing in the same
+order as the `asc` listing. The script did not assert the default order and committed (`da641f6`).
+**Fix:** apply the direction to every column of the key; the next smoke run printed both orders
+correctly (`944a6c7`, 11:13:04).
+**Commits:** `da641f6` (broken) → `944a6c7` (fix).
+
+### D5 — Corrected: 401 on the first page load (production build only)
+**Mistake (S2's code):** `App.tsx` called `setActor(actor)` in a parent `useEffect`. React runs
+child effects first, so the list and course requests were sent while the client's actor was still
+unset and every panel showed "401 Missing X-Actor-Token header".
+**How it was found (S1):** the lead loaded the built app at http://localhost:3000 in a real browser
+at 11:17:36–11:17:47 and saw the error in both panels; API-level checks all passed. The lead
+described the root cause to S2 in an inter-session message at 11:18:14 (delivered 11:18:28).
+**Why S2 had not seen it:** S2's browser smoke tests (11:11 and 11:17–11:18) ran against the Vite
+development server. `web/src/main.tsx` wraps the app in `<StrictMode>`, and in development React runs
+each effect twice, so the second pass already has the actor set. This explanation is S2's; I verified
+only that StrictMode is enabled.
+**Fix (S2):** S2 reproduced the defect on the production bundle at 11:21, set the client actor
+synchronously in the state initialiser and in `changeActor`, and removed the effect (`8ddb15b`,
+11:22:07). The lead re-tested the UI in the browser at 11:31 and 11:48.
+**Commit:** `8ddb15b`. Its message ("chore(web): polish and fixes") does not describe the fix; this
+entry is the description. The preceding commit `f7d92a1` carries the same message but is unrelated
+(a clearer error message when the API is unreachable).
+
+### D6 — Corrected: the 100k generator broke the data model's own rule
+**Mistake (S1):** the first version of the generator reused 250 learners across two courses; the
+partial unique index rejected it (`UNIQUE constraint failed: certificates.tenant_id,
+certificates.learner_id, certificates.course_id`, 11:15:37).
+**Fix:** generate distinct learner rows that share a pool of 400 names (so many rows tie on
+`learnerName`) and 365 days × 4 times of day (ties on `issueDate`), one certificate each. Result at
+11:15:41: 100,000 rows plus audit events in 1.3 s; a second run added 1,000 rows without collisions.
+The first version was never committed.
+**Commit:** `e578887`.
+
+### D7 — Corrected: a commit was made while a test was failing
+**Mistake (S1):** at 11:48:36 the command that appended the new preview test ran
+`npm test 2>&1 | grep ... | tail -8` and then committed unconditionally. The output showed
+`pass 14`, `fail 1`, and the commit went through (`bcc1816`, 11:48:55): the pipeline's exit status
+was that of `tail`, not of the test runner.
+**Fix:** the test compared an outcome with the wrong label (`issued` instead of `eligible`); the
+comparison was corrected and the commit made conditional on the test runner's own exit status,
+captured before any pipe (`a9007bc`, 11:49:14; 15 of 15 tests pass).
+**Commits:** `bcc1816` (with the failing test) → `a9007bc` (fix).
+
+### D8 — Candidate feedback: preview before issuing
+**Candidate (11:45:59):** "is it better to just show those learners just after the courses are
+selected? instead of showing the list only really do a time of issuing".
+**Change:** `GET /api/courses/:id/issuance-preview` (`e5e8bba`) and a preview table in the bulk-issue
+panel (`c0970a7`), documented in the README (`b09c60c`). The preview and the operation use the same
+`eligibilityOf()` rule, so they cannot drift.
+**Verification:** browser check at 11:47:57–11:48:03 on the current data ("0 eligible to issue · 6
+already certified · 2 not completed"), then issuing from the panel at 11:52 ("issued 0, skipped 8");
+a test asserts that the preview matches the outcomes of the real operation and is tenant-scoped
+(`bcc1816`, corrected in `a9007bc`).
+
+### D9 — Scope and design trade-offs
+* **`node:sqlite` (built into Node) instead of `better-sqlite3`.** No native build or binary
+  download, at the price of an API marked experimental. Mitigation: the connection is isolated in
+  `src/db/`. `npm audit` reports 0 vulnerabilities (`c04aa11` upgraded `@fastify/static` to clear
+  two advisories).
+* **The tenant-local date is stored on the row** (`bf0c6bd`), not computed per read: sorting by local
+  calendar date and 100k-row exports stay index-friendly, and list and CSV cannot disagree. Trade-off:
+  a later change of a tenant's time zone does not rewrite historical local dates.
+* **Revoking an already revoked certificate returns 200 with `alreadyRevoked: true`** (`b63ea2e`),
+  not 409: the request is idempotent, and A7 only forbids a second audit event.
+* **The CSV `issue_date` column is the calendar date** (`15540fd`), with the local time in a fifth
+  column, so both readings of "tenant-local issue date" are available.
+
+### D10 — Tooling decision (after the window): where the evidence comes from
+**Problem (S1, 12:07):** OpenClaw's native `export-trajectory` replaces any string containing `{`
+that is not valid JSON with a placeholder. In the native bundles this removed most shell commands
+and most file contents, including the command that wrote `written-answers.md`.
+**Decision:** take a snapshot of the session store with the official command
+(`openclaw backup sqlite create`), dump both sessions' transcript rows verbatim, and publish that as
+the complete record, applying counted, narrow redactions. The native bundles are published next to
+it for the runtime metadata.
+**Verification:** the packager refuses to write if any file stops parsing, if any private term
+remains, or if a commit cannot be matched to a session (`ai/redaction-log.md`).
+**Commit:** `90ccc8f`.
+
+## Corrections to the first version (11:51)
+* D2 claimed that the subagent's checks were "curl-based". Wrong: S2 ran browser smoke tests and a
+  production-bundle check. Its browser tests used the development server, on which the defect does
+  not occur.
+* D5 credited the fix to the right commit but did not say that S2 made it, and listed `f7d92a1`
+  together with it although that commit is unrelated.
+* D2 listed five of the eight subagent commits; `5011e56` had been attributed to the lead.
+* These errors came from writing the first version from memory after a context compaction, instead
+  of from the transcripts. The rewrite is based on the recorded commands and outputs.
+
+```
+
+`path`:
+```json
+"/Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md"
+```
+
+### 12:20:07 - seq 324 - TOOL RESULT `write` `call_39324a3e9b374ff9a619401c`
+```
+Successfully wrote 13921 bytes to /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md
+```
+
+`details`:
+```
+{
+ "persistedDetailsTruncated": true,
+ "originalDetailsBytesAtLeast": 8193,
+ "originalDetailKeys": [
+  "changed",
+  "created",
+  "diff",
+  "patch",
+  "firstChangedLine"
+ ]
+}
+```
+
+_[omitted: hidden model reasoning (707 chars) - never shown to the candidate during the session; see ai/completeness-declaration.md]_
+
+### 12:20:34 - seq 325 - TOOL CALL `edit` `call_60a5b8380683436ba00c9605`
+`edit 1`
+old:
+```
+**Known cost:** two agents committing to one working tree needed a lock-aware commit helper
+(`f7d92a1`'s sibling commit `8ddb15b` came from that helper). S2's browser checks used the Vite
+development server and did not reveal a defect that only exists in the production build (D5).
+```
+new:
+```
+**Known cost:** two agents committing to one working tree needed a lock-aware commit helper
+(S2's script waited and retried while `.git/index.lock` existed). S2's browser checks used the
+Vite development server and did not reveal a defect that only exists in the production build (D5).
+```
+
+`path`:
+```json
+"/Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md"
+```
+
+### 12:20:34 - seq 325 - TOOL CALL `write` `call_5f66d81a8cc74e04878af042`
+`content` -> `/Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md`:
+```markdown
+# Completeness declaration
+
+Written by the lead AI session (S1) at the candidate's direction. Every time below is Asia/Shanghai
+(UTC+08:00) on 2026-12-03 and is taken from the exported transcripts and `git log`, not from memory.
+
+## 1. Every AI tool used
+
+| Tool | Role in this submission | Model | Evidence |
+|---|---|---|---|
+| OpenClaw 2026.8.1, agent `main`, WebChat | Lead session **S1**: planning, backend, one-command start, tests, lint/security review, README, verification, the candidate's UX change, evidence packaging | `zai/glm-5.4` (provider `zai`) | `ai/sessions/S1-*` |
+| OpenClaw subagent, spawned by S1 at 11:07:28 | Frontend session **S2**: everything under `web/` | `zai/glm-5.4` | `ai/sessions/S2-*`, task in `ai/frontend-subagent-task.md` |
+
+Tools the two sessions called: shell (`exec`), `write`, `read`, `edit`, OpenClaw's browser control
+(`browser`, `view_image`), session tools (`sessions_spawn`, `sessions_send`, `sessions_history`),
+`subagents`, `process`, `progress_card` and `automations`. The `automations` calls were five attempts
+to create reminder timers for the 45- and 60-minute marks; all five failed with a parameter
+validation error, so no scheduled job existed.
+
+Not every run of S1 was started by the candidate: OpenClaw's periodic heartbeat poll (and once a
+memory hook) also started runs. The trigger of every run is listed in the table at the top of
+`ai/sessions/S1-main-session-part1.md`; the one that matters is in the timeline below.
+
+No other AI tool was used, and no inline autocomplete was used. Candidate's confirmation: at
+11:58:26 the lead asked the candidate to confirm (a) that OpenClaw (lead session plus one subagent)
+was the only AI tool used, (b) that no inline autocomplete was used and (c) that Section 6 was
+written without AI. The candidate's reply, verbatim (S1 transcript): "yeah, write the declaration
+faithfully". The lead takes this as confirmation of all three points.
+
+Non-AI tooling used only for packaging: `openclaw backup sqlite create`,
+`openclaw sessions export-trajectory`, git, and a public GitHub repository created through the
+candidate's logged-in browser and pushed over SSH.
+
+## 2. Timeline
+
+The one-hour sitting began with the candidate's first message at **10:58:14**; the hour ended at
+**11:58:14**.
+
+| Time | What happened | Recorded in |
+|---|---|---|
+| 10:58:14 | Candidate's brief: build the app from an empty repository in one hour; 45 minutes agent-assisted, the last 15 minutes for the no-AI Section 6; one commit per feature; verify together; export everything | S1 |
+| 11:03:30 | Lead delivered the plan (requirements table, stack, data model, commit plan) | S1 |
+| 11:06:16 | Candidate approved and asked for a subagent ("for parallelization, you could use a subagent") | S1 |
+| 11:07:18 – 11:22:31 | Implementation. First commit 11:07:18; S2 spawned 11:07:28, finished 11:22:31 | git log, S1, S2 |
+| 11:20:37 | The lead's main build run ended by an idle timeout, not by the candidate | run table |
+| 11:23:08 – 11:28:01 | A heartbeat poll started a run in which the lead, on its own, continued with the remaining plan steps: tests, lint/typecheck, dependency security upgrade, README (`29bdcc3`, `f86289b`, `c04aa11`, `b3749ef`) | S1 |
+| 11:30:18 | Candidate asked for a step-by-step verification SOP | S1 |
+| 11:31 – 11:32 | Lead reset the demo database, restarted the server and delivered the SOP | S1 |
+| 11:45:59 | Candidate: Section 6 finished; asked for the issuance preview to appear on course select; asked the lead to run the API checks | S1 |
+| 11:46 – 11:53 | Lead: preview feature (`e5e8bba`, `c0970a7`), README (`b09c60c`, `9f74c15`), test (`bcc1816`, `a9007bc`), re-ran A1–A7 on a fresh instance (11:50), decision log (`50122cf`, 11:51:41). Last change to code or tests: 11:49:14. Implementation stopped at 11:53 | git log, S1 |
+| 11:53:20 | Candidate's message with the Section 6 answers (processed after a context compaction at 11:54:35) | S1 |
+| 11:55:36 | `written-answers.md` committed (`6b6af19`), byte-identical to the candidate's text | git, S1 |
+| 11:58:26 | Candidate declared the build window closed and gave the packaging decisions (e-mail address, public repository, redaction, declaration) | S1 |
+| 12:01 – 12:11 | Lead: audit of the repository state and of what the native export really contains | S1 |
+| 12:11:26 | Author and committer e-mail of all 32 commits changed before the first push | git |
+| 12:13 – 12:18 | Evidence packager written; first complete export committed (`90ccc8f`, 12:18) | git |
+| from 12:19 | Decision log corrected against the transcripts, this declaration, README evidence notes, final export, repository created and pushed (exact commit times in `git log`) | git |
+
+**Inside the hour:** all implementation, tests, lint/security review, README, the first version of
+the decision log, and the verbatim copy of `written-answers.md`.
+**After the hour:** everything under "AI interaction evidence" (exports, index, redactions, this
+declaration), the corrected decision log, the README evidence notes, the commit-e-mail change, and
+the repository with its push.
+
+### Deviations from the PRD, stated plainly
+1. **Packaging was not completed inside the hour.** PRD section 1 asks the one-hour sitting to
+   include documentation and packaging. The candidate instructed that packaging be done after the
+   build window, and it was done from 12:01.
+2. **Section 6 took the candidate more than 15 minutes.** The candidate's own note is kept,
+   unchanged, as the last two lines of `written-answers.md`. The answers were written while the lead
+   session was working in the same chat, not in a separate reserved block.
+3. **A heartbeat-triggered run continued the build** (11:23:08–11:28:01) after the main run had timed
+   out. The candidate had not asked for it. The candidate saw the result at 11:30 ("too much time
+   taken") and took over the verification.
+4. **Commit hashes quoted in the transcripts differ from the repository.** See section 3.
+5. **The first decision log (11:51) contained wrong statements** about the 401 defect. They are
+   corrected in `ai/decision-log.md`, which also lists what was wrong.
+
+## 3. What is exported, and its limitations
+
+| File | Content |
+|---|---|
+| `ai/sessions/S1-main-transcript.jsonl` | Every event of the lead session, in order: all user messages, all visible assistant messages, every tool call with its full arguments (commands, file contents) and every tool result, including the diffs reported by the file-writing tools |
+| `ai/sessions/S1-main-session-part1..4.md` | The same events, rendered for reading |
+| `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `…-session-part1..2.md` | The same for the frontend subagent |
+| `ai/sessions/native/*-trajectory/` | OpenClaw's native `export-trajectory` bundles: runtime events, token usage, model identifiers, run status |
+| `ai/session-index.csv` | One row per session, in the format required by PRD section 5 |
+| `ai/commit-session-map.csv` | Every commit and the session whose `git commit` command created it |
+| `ai/commit-hash-map.csv` | Old and new hash of the 32 commits whose author e-mail was changed |
+| `ai/decision-log.md` | Accepted, corrected and trade-off decisions, each with evidence and commits |
+| `ai/redaction-log.md` | What was replaced or omitted, with counts per file |
+| `ai/frontend-subagent-task.md` | The task the lead gave to the subagent |
+| `ai/instructions/agent-workspace-AGENTS.md` | The agent's general workspace instructions, in effect for both sessions (copied at 12:19). The project instruction file is `AGENTS.md` in the repository root, committed since the first commit |
+| `ai/scripts/package_evidence.py` | The script that produced everything above from the session store |
+
+Limitations:
+1. **The native exporter drops tool commands.** OpenClaw's `export-trajectory` replaces any string
+   that contains `{` and does not parse as JSON with `[Malformed diagnostic JSON redacted]`. In the
+   native bundles this removed, up to 12:07, 42 of the lead session's 67 shell commands and 4 of its
+   5 file writes (including the command that wrote `written-answers.md`), and 19 of the subagent's
+   21 file writes. As PRD section 5 allows when commands or edits are absent from the native export,
+   the complete tool activity is provided by the transcript dump, taken from a snapshot made with
+   the official `openclaw backup sqlite create` command. Where the native bundle and the dump
+   differ, the dump is the complete one.
+2. **The system prompt is not included.** The native exporter does not emit it, and the transcript
+   dump holds conversation events only. It consisted of OpenClaw 2026.8.1's built-in agent
+   instructions and tool descriptions (open source), the agent's workspace instructions
+   (`ai/instructions/agent-workspace-AGENTS.md`) and the project file `AGENTS.md`. The workspace
+   also holds persona and personal-preference files that are unrelated to this assessment; they are
+   not included.
+3. **Hidden model reasoning is omitted.** Reasoning display was off, so the candidate never saw
+   these blocks. They are replaced by a one-line marker that keeps their position and length. The
+   lead's own reasoning had picked up private context from the workspace files, which must not be
+   published. Everything the candidate saw, and every tool call and result, is complete.
+4. **Narrow redactions.** Credentials that appeared in tool output, the candidate's work e-mail
+   address and its domain, the recruiter's name and e-mail address, the local macOS user name, and
+   a few personal keywords were replaced with labelled markers. The terms are deliberately not
+   named anywhere in the repository; the rules and counts are in `ai/redaction-log.md`.
+5. **Commit hashes.** All 32 commits made up to 11:55:36 were re-authored before the first push at
+   the candidate's request (work e-mail replaced by the personal GitHub e-mail; file contents and
+   timestamps unchanged, verified tree by tree). The transcripts, recorded earlier, quote the old
+   hashes. `ai/commit-hash-map.csv` maps them. The same applies to commit `90ccc8f`, whose hash
+   changed once more when this evidence was refreshed.
+6. **Images.** One screenshot per session, stored as base64 in a tool result, is replaced by a
+   marker.
+7. **Cut-off.** The exports were re-taken immediately before the final evidence commit. The only
+   activity not in them is that commit and the push. To re-take them:
+   `python3 ai/scripts/package_evidence.py` (needs the untracked terms file described in the script).
+8. **Tool results are as the tools returned them.** Many commands limited their own output with
+   `head`, `tail` or `grep`.
+
+## 4. Section 6 (written answers)
+
+* `written-answers.md` is byte-identical to the text the candidate pasted at 11:53:20. This was
+  verified by diffing the file against the stored message; sha256
+  `54a5ee1328f5d5d54a8c9f70fcf34c67fd92d605e649ead38604cf187e54b146`.
+* The AI did not write, translate, rephrase, proofread or improve any answer. Its only actions were
+  copying the text into the file with one shell command and diffing the file against the message.
+* The candidate confirmed that the answers were written without AI (section 1).
+
+## 5. What was done by whom
+
+* Every commit in the repository was created by a command of one of the two AI sessions
+  (`ai/commit-session-map.csv`). The candidate's inputs are the chat messages in the S1 transcript
+  (10:58:14, 11:06:16, 11:30:18, 11:45:59, 11:53:20, 11:58:26 and later) and the Section 6 answers.
+  The transcripts do not show whether the candidate edited working-tree files by hand in between;
+  none of the candidate's messages says so.
+* The lead AI session wrote this declaration.
+
+```
+
+`path`:
+```json
+"/Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md"
+```
+
+### 12:20:34 - seq 326 - TOOL RESULT `edit` `call_60a5b8380683436ba00c9605`
+```
+Successfully replaced 1 block(s) in /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md.
+```
+
+`details`:
+```
+{
+ "changed": true,
+ "diff": "     ...\n  67 **Verification:** S2 gated every commit on typecheck and build; at least two attempts were blocked\n  68 by that gate and fixed before committing (S2 transcript, 11:10:40 and 11:10:47). The lead then ran\n  69 `npm run verify`, API smoke checks and browser tests against the production build.\n  70 **Known cost:** two agents committing to one working tree needed a lock-aware commit helper\n- 71 (`f7d92a1`'s sibling commit `8ddb15b` came from that helper). S2's browser checks used the Vite\n- 72 development server and did not reveal a defect that only exists in the production build (D5).\n+ 71 (S2's script waited and retried while `.git/index.lock` existed). S2's browser checks used the\n+ 72 Vite development server and did not reveal a defect that only exists in the production build (D5).\n  73 **Commits (all by S2):** `95958c6`, `39325fa`, `3de1769`, `5ebdb75`, `4439a71`, `5011e56`,\n  74 `f7d92a1`, `8ddb15b`.\n  75 \n  76 ### D3 — Corrected: every `/api` route returned 500\n     ...",
+ "patch": "--- /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md\n+++ /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md\n@@ -67,10 +67,10 @@\n **Verification:** S2 gated every commit on typecheck and build; at least two attempts were blocked\n by that gate and fixed before committing (S2 transcript, 11:10:40 and 11:10:47). The lead then ran\n `npm run verify`, API smoke checks and browser tests against the production build.\n **Known cost:** two agents committing to one working tree needed a lock-aware commit helper\n-(`f7d92a1`'s sibling commit `8ddb15b` came from that helper). S2's browser checks used the Vite\n-development server and did not reveal a defect that only exists in the production build (D5).\n+(S2's script waited and retried while `.git/index.lock` existed). S2's browser checks used the\n+Vite development server and did not reveal a defect that only exists in the production build (D5).\n **Commits (all by S2):** `95958c6`, `39325fa`, `3de1769`, `5ebdb75`, `4439a71`, `5011e56`,\n `f7d92a1`, `8ddb15b`.\n \n ### D3 — Corrected: every `/api` route returned 500\n",
+ "firstChangedLine": 71
+}
+```
+
+### 12:20:34 - seq 327 - TOOL RESULT `write` `call_5f66d81a8cc74e04878af042`
+```
+Successfully wrote 11776 bytes to /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md
+```
+
+`details`:
+```
+{
+ "persistedDetailsTruncated": true,
+ "originalDetailsBytesAtLeast": 8193,
+ "originalDetailKeys": [
+  "changed",
+  "created",
+  "diff",
+  "patch",
+  "firstChangedLine"
+ ]
+}
+```
+
+_[omitted: hidden model reasoning (2119 chars) - never shown to the candidate during the session; see ai/completeness-declaration.md]_
+
+### 12:20:41 - seq 328 - TOOL CALL `edit` `call_9f9dbdc300ff4a08961fe2eb`
+`edit 1`
+old:
+```
+This placeholder should never match; if it does, the edit tool will report an error and nothing changes.
+```
+new:
+```
+Two small fixes in the declaration (a wrong sentence about hashes, and part counts that will change on the final refresh) and part counts in the decision log:
+```
+
+`path`:
+```json
+"/Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md"
+```
+
+### 12:20:41 - seq 329 - TOOL RESULT `edit` `call_9f9dbdc300ff4a08961fe2eb` - **isError**
+```
+{
+  "status": "error",
+  "tool": "edit",
+  "error": "Could not find the exact text in /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md. The old text must match exactly including all whitespace and newlines.\nCurrent file contents:\n# Completeness declaration\n\nWritten by the lead AI session (S1) at the candidate's direction. Every time below is Asia/Shanghai\n(UTC+08:00) on 2026-12-03 and is taken from the exported transcripts and `git log`, not from memory.\n\n## 1. Every AI tool used\n\n| Tool | Role in this submission | Model | Evidence |\n|---|---|---|---|\n| OpenClaw 2026.8.1, agent `main`, WebChat | Lead session **S1**: planning, backend, one-command start, tests, lint/security review, README, verification, the candidate's UX change, evidence packaging | `zai/glm-5.4` (provider `zai`) | `ai/sessions/S1-*` |\n| OpenClaw subagent, spawned by S1 at 11:07:28 | Frontend session **S2**: everything under `web/` | `zai/glm-5.4` | `ai/sessions/S2-*`, task in `ai/frontend-subagent-task.md` |\n\nTools the two sessions called: shell \n... (truncated)"
+}
+```
+
+`details`:
+```
+{
+ "status": "error",
+ "tool": "edit",
+ "error": "Could not find the exact text in /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md. The old text must match exactly including all whitespace and newlines.\nCurrent file contents:\n# Completeness declaration\n\nWritten by the lead AI session (S1) at the candidate's direction. Every time below is Asia/Shanghai\n(UTC+08:00) on 2026-12-03 and is taken from the exported transcripts and `git log`, not from memory.\n\n## 1. Every AI tool used\n\n| Tool | Role in this submission | Model | Evidence |\n|---|---|---|---|\n| OpenClaw 2026.8.1, agent `main`, WebChat | Lead session **S1**: planning, backend, one-command start, tests, lint/security review, README, verification, the candidate's UX change, evidence packaging | `zai/glm-5.4` (provider `zai`) | `ai/sessions/S1-*` |\n| OpenClaw subagent, spawned by S1 at 11:07:28 | Frontend session **S2**: everything under `web/` | `zai/glm-5.4` | `ai/sessions/S2-*`, task in `ai/frontend-subagent-task.md` |\n\nTools the two sessions called: shell \n... (truncated)"
+}
+```
+
+_[omitted: hidden model reasoning (1356 chars) - never shown to the candidate during the session; see ai/completeness-declaration.md]_
+
+### 12:20:53 - seq 330 - ASSISTANT
+```markdown
+That was a malformed edit call on my part (a stray placeholder string) — the tool rejected it and changed nothing. Doing the real edits: part counts that would go stale, one wrong sentence about hashes, and the README evidence section.
+```
+
+### 12:20:53 - seq 330 - TOOL CALL `edit` `call_7542a80445484ca68fec4209`
+`path`:
+```json
+"/Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md"
+```
+
+`edit 1`
+old:
+```
+| `ai/sessions/S1-main-session-part1..4.md` | The same events, rendered for reading |
+```
+new:
+```
+| `ai/sessions/S1-main-session-part*.md` | The same events, rendered for reading (split into parts so that each file renders on GitHub) |
+```
+
+`edit 2`
+old:
+```
+| `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `…-session-part1..2.md` | The same for the frontend subagent |
+```
+new:
+```
+| `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `…-session-part*.md` | The same for the frontend subagent |
+```
+
+`edit 3`
+old:
+```
+   hashes. `ai/commit-hash-map.csv` maps them. The same applies to commit `90ccc8f`, whose hash
+   changed once more when this evidence was refreshed.
+
+```
+new:
+```
+   hashes. `ai/commit-hash-map.csv` maps them.
+
+```
+
+### 12:20:53 - seq 330 - TOOL CALL `edit` `call_bfeec65db7034ad0b86b0009`
+`path`:
+```json
+"/Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md"
+```
+
+`edit 1`
+old:
+```
+`S1-main-session-part1..4.md`
+```
+new:
+```
+`S1-main-session-part*.md`
+```
+
+`edit 2`
+old:
+```
+`S2-frontend-subagent-session-part1..2.md`
+```
+new:
+```
+`S2-frontend-subagent-session-part*.md`
+```
+
+### 12:20:53 - seq 330 - TOOL CALL `edit` `call_cb27455df201497097a1e4bd`
+`path`:
+```json
+"/Users/[REDACTED: local username]/Documents/certificate-admin-console/README.md"
+```
+
+`edit 1`
+old:
+```
+* AI-interaction evidence under `ai/` was packaged after the 60-minute build window at the
+  candidate's direction; the timeline and export limitations are declared in
+  `ai/completeness-declaration.md`.
+```
+new:
+```
+* **Packaging was done after the 60-minute build window**, at the candidate's direction. This
+  departs from PRD section 1; the timeline, the other deviations and the export limitations are
+  stated in `ai/completeness-declaration.md`.
+```
+
+`edit 2`
+old:
+````
+ai/                          AI interaction evidence  written-answers.md  Section 6 (no AI)
+```
+
+## Known defects, limitations and unfinished work
+````
+new:
+````
+ai/                          AI interaction evidence  written-answers.md  Section 6 (no AI)
+```
+
+## AI interaction evidence (PRD section 5)
+
+Read `ai/completeness-declaration.md` first. It lists every AI tool used, the timeline, the
+deviations from the PRD (packaging after the hour, the time Section 6 took) and the limitations of
+the exports.
+
+```
+ai/
+  sessions/S1-main-transcript.jsonl                 lead session: every event, in order
+  sessions/S1-main-session-part*.md                  the same, rendered for reading
+  sessions/S2-frontend-subagent-transcript.jsonl     frontend subagent spawned by the lead
+  sessions/S2-frontend-subagent-session-part*.md
+  sessions/native/*-trajectory/                     OpenClaw's native export-trajectory bundles
+  session-index.csv                                 one row per session
+  commit-session-map.csv                            every commit -> the AI session that made it
+  commit-hash-map.csv                               old -> new hash after the author-e-mail change
+  decision-log.md                                   accepted / corrected / trade-off decisions
+  completeness-declaration.md                       tools, timeline, deviations, limitations
+  redaction-log.md                                  what was replaced or omitted, with counts
+  frontend-subagent-task.md                         the task given to the subagent
+  instructions/agent-workspace-AGENTS.md            the agent's general workspace instructions
+  scripts/package_evidence.py                       regenerates the exports from the session store
+written-answers.md                                Section 6 answers, copied verbatim (no AI)
+AGENTS.md                                         project rules for AI agents, in git since the first commit
+```
+
+The transcripts are complete for user prompts, visible assistant messages, tool calls (commands
+and file contents) and tool results. Hidden model reasoning is omitted and a narrow set of private
+terms is redacted; both are counted per file in `ai/redaction-log.md`. Commit hashes quoted in the
+transcripts differ from the repository because the author e-mail of all commits was changed before
+the first push (`ai/commit-hash-map.csv`).
+
+## Known defects, limitations and unfinished work
+````
+
+### 12:20:53 - seq 331 - TOOL RESULT `edit` `call_7542a80445484ca68fec4209`
+```
+Successfully replaced 3 block(s) in /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md.
+```
+
+`details`:
+```
+{
+ "changed": true,
+ "diff": "     ...\n  79 \n  80 | File | Content |\n  81 |---|---|\n  82 | `ai/sessions/S1-main-transcript.jsonl` | Every event of the lead session, in order: all user messages, all visible assistant messages, every tool call with its full arguments (commands, file contents) and every tool result, including the diffs reported by the file-writing tools |\n- 83 | `ai/sessions/S1-main-session-part1..4.md` | The same events, rendered for reading |\n- 84 | `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `…-session-part1..2.md` | The same for the frontend subagent |\n+ 83 | `ai/sessions/S1-main-session-part*.md` | The same events, rendered for reading (split into parts so that each file renders on GitHub) |\n+ 84 | `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `…-session-part*.md` | The same for the frontend subagent |\n  85 | `ai/sessions/native/*-trajectory/` | OpenClaw's native `export-trajectory` bundles: runtime events, token usage, model identifiers, run status |\n  86 | `ai/session-index.csv` | One row per session, in the format required by PRD section 5 |\n  87 | `ai/commit-session-map.csv` | Every commit and the session whose `git commit` command created it |\n  88 | `ai/commit-hash-map.csv` | Old and new hash of the 32 commits whose author e-mail was changed |\n     ...\n 117    named anywhere in the repository; the rules and counts are in `ai/redaction-log.md`.\n 118 5. **Commit hashes.** All 32 commits made up to 11:55:36 were re-authored before the first push at\n 119    the candidate's request (work e-mail replaced by the personal GitHub e-mail; file contents and\n 120    timestamps unchanged, verified tree by tree). The transcripts, recorded earlier, quote the old\n-121    hashes. `ai/commit-hash-map.csv` maps them. The same applies to commit `90ccc8f`, whose hash\n-122    changed once more when this evidence was refreshed.\n+121    hashes. `ai/commit-hash-map.csv` maps them.\n 122 6. **Images.** One screenshot per session, stored as base64 in a tool result, is replaced by a\n 123    marker.\n 124 7. **Cut-off.** The exports were re-taken immediately before the final evidence commit. The only\n 125    activity not in them is that commit and the push. To re-take them:\n     ...",
+ "patch": "--- /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md\n+++ /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/completeness-declaration.md\n@@ -79,10 +79,10 @@\n \n | File | Content |\n |---|---|\n | `ai/sessions/S1-main-transcript.jsonl` | Every event of the lead session, in order: all user messages, all visible assistant messages, every tool call with its full arguments (commands, file contents) and every tool result, including the diffs reported by the file-writing tools |\n-| `ai/sessions/S1-main-session-part1..4.md` | The same events, rendered for reading |\n-| `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `…-session-part1..2.md` | The same for the frontend subagent |\n+| `ai/sessions/S1-main-session-part*.md` | The same events, rendered for reading (split into parts so that each file renders on GitHub) |\n+| `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `…-session-part*.md` | The same for the frontend subagent |\n | `ai/sessions/native/*-trajectory/` | OpenClaw's native `export-trajectory` bundles: runtime events, token usage, model identifiers, run status |\n | `ai/session-index.csv` | One row per session, in the format required by PRD section 5 |\n | `ai/commit-session-map.csv` | Every commit and the session whose `git commit` command created it |\n | `ai/commit-hash-map.csv` | Old and new hash of the 32 commits whose author e-mail was changed |\n@@ -117,10 +117,9 @@\n    named anywhere in the repository; the rules and counts are in `ai/redaction-log.md`.\n 5. **Commit hashes.** All 32 commits made up to 11:55:36 were re-authored before the first push at\n    the candidate's request (work e-mail replaced by the personal GitHub e-mail; file contents and\n    timestamps unchanged, verified tree by tree). The transcripts, recorded earlier, quote the old\n-   hashes. `ai/commit-hash-map.csv` maps them. The same applies to commit `90ccc8f`, whose hash\n-   changed once more when this evidence was refreshed.\n+   hashes. `ai/commit-hash-map.csv` maps them.\n 6. **Images.** One screenshot per session, stored as base64 in a tool result, is replaced by a\n    marker.\n 7. **Cut-off.** The exports were re-taken immediately before the final evidence commit. The only\n    activity not in them is that commit and the push. To re-take them:\n",
+ "firstChangedLine": 83
+}
+```
+
+### 12:20:53 - seq 332 - TOOL RESULT `edit` `call_bfeec65db7034ad0b86b0009`
+```
+Successfully replaced 2 block(s) in /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md.
+```
+
+`details`:
+```
+{
+ "changed": true,
+ "diff": "     ...\n  14 ## Sessions\n  15 \n  16 | Alias | OpenClaw session | Tool / model | Exports |\n  17 |---|---|---|---|\n- 18 | `S1` | `agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa` (sessionId `f932fca1-8fa7-4c2d-8122-f94fe3bc26bc`) | OpenClaw agent (WebChat), lead session, `zai/glm-5.4` | `ai/sessions/S1-main-transcript.jsonl`, `S1-main-session-part1..4.md`, `native/S1-main-trajectory/` |\n- 19 | `S2` | `agent:main:dashboard:8d8a6a62-6ef8-4af6-8b1c-0247606ed411` (sessionId `68af8584-0170-4417-a398-1000df94edf6`) | OpenClaw subagent spawned by `S1` at 11:07:28, isolated context, `zai/glm-5.4` | `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `S2-frontend-subagent-session-part1..2.md`, `native/S2-frontend-subagent-trajectory/` |\n+ 18 | `S1` | `agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa` (sessionId `f932fca1-8fa7-4c2d-8122-f94fe3bc26bc`) | OpenClaw agent (WebChat), lead session, `zai/glm-5.4` | `ai/sessions/S1-main-transcript.jsonl`, `S1-main-session-part*.md`, `native/S1-main-trajectory/` |\n+ 19 | `S2` | `agent:main:dashboard:8d8a6a62-6ef8-4af6-8b1c-0247606ed411` (sessionId `68af8584-0170-4417-a398-1000df94edf6`) | OpenClaw subagent spawned by `S1` at 11:07:28, isolated context, `zai/glm-5.4` | `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `S2-frontend-subagent-session-part*.md`, `native/S2-frontend-subagent-trajectory/` |\n  20 \n  21 Which session made which commit: `ai/commit-session-map.csv` (24 by `S1`, 8 by `S2`, each matched\n  22 to its `git commit` command). Times below are Asia/Shanghai on 2026-12-03 and can be looked up in\n  23 the readable transcripts by that time.\n     ...",
+ "patch": "--- /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md\n+++ /Users/[REDACTED: local username]/Documents/certificate-admin-console/ai/decision-log.md\n@@ -14,10 +14,10 @@\n ## Sessions\n \n | Alias | OpenClaw session | Tool / model | Exports |\n |---|---|---|---|\n-| `S1` | `agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa` (sessionId `f932fca1-8fa7-4c2d-8122-f94fe3bc26bc`) | OpenClaw agent (WebChat), lead session, `zai/glm-5.4` | `ai/sessions/S1-main-transcript.jsonl`, `S1-main-session-part1..4.md`, `native/S1-main-trajectory/` |\n-| `S2` | `agent:main:dashboard:8d8a6a62-6ef8-4af6-8b1c-0247606ed411` (sessionId `68af8584-0170-4417-a398-1000df94edf6`) | OpenClaw subagent spawned by `S1` at 11:07:28, isolated context, `zai/glm-5.4` | `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `S2-frontend-subagent-session-part1..2.md`, `native/S2-frontend-subagent-trajectory/` |\n+| `S1` | `agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa` (sessionId `f932fca1-8fa7-4c2d-8122-f94fe3bc26bc`) | OpenClaw agent (WebChat), lead session, `zai/glm-5.4` | `ai/sessions/S1-main-transcript.jsonl`, `S1-main-session-part*.md`, `native/S1-main-trajectory/` |\n+| `S2` | `agent:main:dashboard:8d8a6a62-6ef8-4af6-8b1c-0247606ed411` (sessionId `68af8584-0170-4417-a398-1000df94edf6`) | OpenClaw subagent spawned by `S1` at 11:07:28, isolated context, `zai/glm-5.4` | `ai/sessions/S2-frontend-subagent-transcript.jsonl`, `S2-frontend-subagent-session-part*.md`, `native/S2-frontend-subagent-trajectory/` |\n \n Which session made which commit: `ai/commit-session-map.csv` (24 by `S1`, 8 by `S2`, each matched\n to its `git commit` command). Times below are Asia/Shanghai on 2026-12-03 and can be looked up in\n the readable transcripts by that time.\n",
+ "firstChangedLine": 18
+}
+```
+
+### 12:20:53 - seq 333 - TOOL RESULT `edit` `call_cb27455df201497097a1e4bd`
+```
+Successfully replaced 2 block(s) in /Users/[REDACTED: local username]/Documents/certificate-admin-console/README.md.
+```
+
+`details`:
+````
+{
+ "changed": true,
+ "diff": "     ...\n 231 web/                         React app (Vite)        test/     node --test suites\n 232 ai/                          AI interaction evidence  written-answers.md  Section 6 (no AI)\n 233 ```\n 234 \n+235 ## AI interaction evidence (PRD section 5)\n+236 \n+237 Read `ai/completeness-declaration.md` first. It lists every AI tool used, the timeline, the\n+238 deviations from the PRD (packaging after the hour, the time Section 6 took) and the limitations of\n+239 the exports.\n+240 \n+241 ```\n+242 ai/\n+243   sessions/S1-main-transcript.jsonl                 lead session: every event, in order\n+244   sessions/S1-main-session-part*.md                  the same, rendered for reading\n+245   sessions/S2-frontend-subagent-transcript.jsonl     frontend subagent spawned by the lead\n+246   sessions/S2-frontend-subagent-session-part*.md\n+247   sessions/native/*-trajectory/                     OpenClaw's native export-trajectory bundles\n+248   session-index.csv                                 one row per session\n+249   commit-session-map.csv                            every commit -> the AI session that made it\n+250   commit-hash-map.csv                               old -> new hash after the author-e-mail change\n+251   decision-log.md                                   accepted / corrected / trade-off decisions\n+252   completeness-declaration.md                       tools, timeline, deviations, limitations\n+253   redaction-log.md                                  what was replaced or omitted, with counts\n+254   frontend-subagent-task.md                         the task given to the subagent\n+255   instructions/agent-workspace-AGENTS.md            the agent's general workspace instructions\n+256   scripts/package_evidence.py                       regenerates the exports from the session store\n+257 written-answers.md                                Section 6 answers, copied verbatim (no AI)\n+258 AGENTS.md                                         project rules for AI agents, in git since the first commit\n+259 ```\n+260 \n+261 The transcripts are complete for user prompts, visible assistant messages, tool calls (commands\n+262 and file contents) and tool results. Hidden model reasoning is omitted and a narrow set of private\n+263 terms is redacted; both are counted per file in `ai/redaction-log.md`. Commit hashes quoted in the\n+264 transcripts differ from the repository because the author e-mail of all commits was changed before\n+265 the first push (`ai/commit-hash-map.csv`).\n+266 \n 267 ## Known defects, limitations and unfinished work\n 268 \n 269 * **`node:sqlite` is experimental** in Node 24 (stability \"release candidate\"). It is isolated\n 270   behind `src/db/` so switching to `better-sqlite3` is a small change. Requires Node >= 22.13.\n     ...\n 282 * 100k generator writes to the configured database by default; use `--db` to keep the quick-start\n 283   dataset separate, or `npm run db:reset` to restore it.\n 284 * **The issuance preview is advisory** (a point-in-time dry run, not a reservation); the operation\n 285   re-evaluates eligibility when it executes.\n-254 * AI-interaction evidence under `ai/` was packaged after the 60-minute build window at the\n-255   candidate's direction; the timeline and export limitations are declared in\n-256   `ai/completeness-declaration.md`.\n+286 * **Packaging was done after the 60-minute build window**, at the candidate's direction. This\n+287   departs from PRD section 1; the timeline, the other deviations and the export limitations are\n+288   stated in `ai/completeness-declaration.md`.\n 289 \n 290 Nothing from the required product scope (list, bulk issue, detail/revocation/audit, CSV export,\n 291 demo data, generator, one-command start) is missing.",
+ "patch": "--- /Users/[REDACTED: local username]/Documents/certificate-admin-console/README.md\n+++ /Users/[REDACTED: local username]/Documents/certificate-admin-console/README.md\n@@ -231,8 +231,40 @@\n web/                         React app (Vite)        test/     node --test suites\n ai/                          AI interaction evidence  written-answers.md  Section 6 (no AI)\n ```\n \n+## AI interaction evidence (PRD section 5)\n+\n+Read `ai/completeness-declaration.md` first. It lists every AI tool used, the timeline, the\n+deviations from the PRD (packaging after the hour, the time Section 6 took) and the limitations of\n+the exports.\n+\n+```\n+ai/\n+  sessions/S1-main-transcript.jsonl                 lead session: every event, in order\n+  sessions/S1-main-session-part*.md                  the same, rendered for reading\n+  sessions/S2-frontend-subagent-transcript.jsonl     frontend subagent spawned by the lead\n+  sessions/S2-frontend-subagent-session-part*.md\n+  sessions/native/*-trajectory/                     OpenClaw's native export-trajectory bundles\n+  session-index.csv                                 one row per session\n+  commit-session-map.csv                            every commit -> the AI session that made it\n+  commit-hash-map.csv                               old -> new hash after the author-e-mail change\n+  decision-log.md                                   accepted / corrected / trade-off decisions\n+  completeness-declaration.md                       tools, timeline, deviations, limitations\n+  redaction-log.md                                  what was replaced or omitted, with counts\n+  frontend-subagent-task.md                         the task given to the subagent\n+  instructions/agent-workspace-AGENTS.md            the agent's general workspace instructions\n+  scripts/package_evidence.py                       regenerates the exports from the session store\n+written-answers.md                                Section 6 answers, copied verbatim (no AI)\n+AGENTS.md                                         project rules for AI agents, in git since the first commit\n+```\n+\n+The transcripts are complete for user prompts, visible assistant messages, tool calls (commands\n+and file contents) and tool results. Hidden model reasoning is omitted and a narrow set of private\n+terms is redacted; both are counted per file in `ai/redaction-log.md`. Commit hashes quoted in the\n+transcripts differ from the repository because the author e-mail of all commits was changed before\n+the first push (`ai/commit-hash-map.csv`).\n+\n ## Known defects, limitations and unfinished work\n \n * **`node:sqlite` is experimental** in Node 24 (stability \"release candidate\"). It is isolated\n   behind `src/db/` so switching to `better-sqlite3` is a small change. Requires Node >= 22.13.\n@@ -250,10 +282,10 @@\n * 100k generator writes to the configured database by default; use `--db` to keep the quick-start\n   dataset separate, or `npm run db:reset` to restore it.\n * **The issuance preview is advisory** (a point-in-time dry run, not a reservation); the operation\n   re-evaluates eligibility when it executes.\n-* AI-interaction evidence under `ai/` was packaged after the 60-minute build window at the\n-  candidate's direction; the timeline and export limitations are declared in\n-  `ai/completeness-declaration.md`.\n+* **Packaging was done after the 60-minute build window**, at the candidate's direction. This\n+  departs from PRD section 1; the timeline, the other deviations and the export limitations are\n+  stated in `ai/completeness-declaration.md`.\n \n Nothing from the required product scope (list, bulk issue, detail/revocation/audit, CSV export,\n demo data, generator, one-command start) is missing.\n",
+ "firstChangedLine": 235
+}
+````
+
+_[omitted: hidden model reasoning (3479 chars) - never shown to the candidate during the session; see ai/completeness-declaration.md]_
+
+### 12:21:10 - seq 334 - ASSISTANT
+```markdown
+Docs written. Before committing them, a mechanical check that every hash I cite resolves to the commit I say it does, plus the factual counts the declaration relies on.
+```
+
+### 12:21:10 - seq 334 - TOOL CALL `exec` `call_04a1fe9ca3414dd99a48f0cb`
+`command`:
+```bash
+cd /Users/[REDACTED: local username]/Documents/certificate-admin-console
+python3 - <<'PY'
+import re,subprocess,csv,json
+expect={'0f106d7':'bulk issue','ef8790e':'register actor hook','6f5f80f':'actor token','944a6c7':'sort direction','da641f6':'certificate list with search','8ddb15b':'polish','e578887':'generate 100,000','bcc1816':'test: issuance preview','a9007bc':'fix(test)','e5e8bba':'issuance preview for a course','c0970a7':'show the issuance preview','b09c60c':'document the issuance preview','bf0c6bd':'schema','b63ea2e':'detail, audit trail','15540fd':'streaming CSV','c04aa11':'@fastify/static','90ccc8f':'evidence packager','50122cf':'decision log','6b6af19':'written-answers','9f74c15':'15 tests','29bdcc3':'acceptance scenarios','f86289b':'lint/typecheck','b3749ef':'one-command startup, actor tokens','f7d92a1':'polish','95958c6':'app shell','39325fa':'certificate list with search, filters, sorting, pagination and loading','3de1769':'detail with revoke','5ebdb75':'bulk issue panel','4439a71':'CSV export preserving','5011e56':'polish'}
+owner={r['commit']:r['session'] for r in csv.DictReader(open('ai/commit-session-map.csv'))}
+bad=0
+for doc in ('ai/decision-log.md','ai/completeness-declaration.md'):
+    s=open(doc).read(); toks=sorted(set(re.findall(r'(?<![0-9a-f])[0-9a-f]{7}(?![0-9a-f])',s)))
+    print('==',doc,':',len(toks),'hashes cited')
+    for t in toks:
+        subj=subprocess.run(['git','log','-1','--format=%s',t],capture_output=True,text=True).stdout.strip()
+        ok=bool(subj) and (t not in expect or expect[t] in subj)
+        if not ok: bad+=1
+        print('   %s %-4s %-62s %s'%(t,owner.get(t,'?'),subj[:62],'' if ok else '  <-- MISMATCH'))
+print('mismatches:',bad)
+# counts the declaration relies on
+n_fail=0;n_all=0
+for line in open('ai/sessions/S1-main-transcript.jsonl'):
+    e=json.loads(line)['event']; m=e.get('message') or {}
+    if m.get('role')=='toolResult' and m.get('toolName')=='automations':
+        n_all+=1; n_fail+=bool(m.get('isError'))
+print('automations calls:',n_all,'failed:',n_fail)
+PY
+python3 - <<'PY'
+import re,glob
+terms=[l.strip() for l in open('ai/.redaction-terms.txt') if l.strip() and not l.startswith(('[','#'))]
+bad=0
+for f in glob.glob('ai/**/*.md',recursive=True)+['README.md','AGENTS.md','.gitignore']:
+    if 'sessions/' in f: continue
+    s=open(f,encoding='utf-8').read()
+    n=sum(len(re.findall(r'\b'+re.escape(t)+r'\b',s,re.I)) for t in terms)
+    if n: bad+=1; print('PRIVATE TERM in',f,n)
+print('private terms in docs:',bad)
+PY
+```
+
+`timeoutSeconds`:
+```json
+60
+```
+
+### 12:21:11 - seq 335 - TOOL RESULT `exec` `call_04a1fe9ca3414dd99a48f0cb`
+```
+== ai/decision-log.md : 26 hashes cited
+   0f106d7 S1   feat(api): bulk issue with idempotency keys and per-learner ou 
+   15540fd S1   feat(api): streaming CSV export preserving search and sort     
+   39325fa S2   feat(web): certificate list with search, filters, sorting, pag 
+   3de1769 S2   feat(web): certificate detail with revoke confirmation and aud 
+   4439a71 S2   feat(web): CSV export preserving current search and sort       
+   5011e56 S2   chore(web): polish and fixes                                   
+   50122cf S1   docs(ai): decision log - 9 traceable decisions with session, v 
+   5ebdb75 S2   feat(web): bulk issue panel with disabled duplicate submission 
+   6f5f80f S1   feat(api): actor token -> tenant scoping, /api/me and /api/cou 
+   8ddb15b S2   chore(web): polish and fixes                                   
+   90ccc8f ?    chore(ai): evidence packager and first complete export of both 
+   944a6c7 S1   fix(api): apply the sort direction to every column of the issu 
+   95958c6 S2   feat(web): app shell, actor selector and typed API client      
+   a9007bc S1   fix(test): compare preview 'eligible' with outcome 'issued' (l 
+   b09c60c S1   docs: README - document the issuance preview endpoint          
+   b63ea2e S1   feat(api): certificate detail, audit trail and idempotent revo 
+   bcc1816 S1   test: issuance preview matches bulk issue outcomes and is tena 
+   bf0c6bd S1   feat(data): SQLite schema, tenant-local date util and demo see 
+   c04aa11 S1   fix(deps): upgrade @fastify/static 8 -> 11 (clears npm audit:  
+   c0970a7 S1   feat(web): show the issuance preview as soon as a course is se 
+   da641f6 S1   feat(api): certificate list with search, filters, sorting and  
+   e578887 S1   feat(scripts): generate 100,000 certificate rows for one tenan 
+   e5e8bba S1   feat(api): issuance preview for a course (dry-run of bulk issu 
+   ef8790e S1   fix(api): register actor hook and db decorator on the root ins 
+   f7d92a1 S2   chore(web): polish and fixes                                   
+   feedbac ?                                                                     <-- MISMATCH
+== ai/completeness-declaration.md : 13 hashes cited
+   29bdcc3 S1   test: acceptance scenarios A1-A7, tenant-local date/DST unit t 
+   50122cf S1   docs(ai): decision log - 9 traceable decisions with session, v 
+   6b6af19 S1   docs: written-answers.md - Section 6 answers as written by the 
+   90ccc8f ?    chore(ai): evidence packager and first complete export of both 
+   9f74c15 S1   docs: README - 15 tests, issuance preview in UI/design notes,  
+   a9007bc S1   fix(test): compare preview 'eligible' with outcome 'issued' (l 
+   b09c60c S1   docs: README - document the issuance preview endpoint          
+   b3749ef S1   docs: README - one-command startup, actor tokens, A1-A7 reprod 
+   bcc1816 S1   test: issuance preview matches bulk issue outcomes and is tena 
+   c04aa11 S1   fix(deps): upgrade @fastify/static 8 -> 11 (clears npm audit:  
+   c0970a7 S1   feat(web): show the issuance preview as soon as a course is se 
+   e5e8bba S1   feat(api): issuance preview for a course (dry-run of bulk issu 
+   f86289b S1   chore: lint/typecheck clean (test typing rule, unchecked index 
+mismatches: 1
+automations calls: 5 failed: 5
+private terms in docs: 0
+```
+
+`details`:
+```
+{
+ "status": "completed",
+ "exitCode": 0,
+ "exitSignal": null,
+ "exitReason": "exit",
+ "durationMs": 1276,
+ "aggregated": "== ai/decision-log.md : 26 hashes cited\n   0f106d7 S1   feat(api): bulk issue with idempotency keys and per-learner ou \n   15540fd S1   feat(api): streaming CSV export preserving search and sort     \n   39325fa S2   feat(web): certificate list with search, filters, sorting, pag \n   3de1769 S2   feat(web): certificate detail with revoke confirmation and aud \n   4439a71 S2   feat(web): CSV export preserving current search and sort       \n   5011e56 S2   chore(web): polish and fixes                                   \n   50122cf S1   docs(ai): decision log - 9 traceable decisions with session, v \n   5ebdb75 S2   feat(web): bulk issue panel with disabled duplicate submission \n   6f5f80f S1   feat(api): actor token -> tenant scoping, /api/me and /api/cou \n   8ddb15b S2   chore(web): polish and fixes                                   \n   90ccc8f ?    chore(ai): evidence packager and first complete export of both \n   944a6c7 S1   fix(api): apply the sort direction to every column of the issu \n   95958c6 S2   feat(web): app shell, actor selector and typed API client      \n   a9007bc S1   fix(test): compare preview 'eligible' with outcome 'issued' (l \n   b09c60c S1   docs: README - document the issuance preview endpoint          \n   b63ea2e S1   feat(api): certificate detail, audit trail and idempotent revo \n   bcc1816 S1   test: issuance preview matches bulk issue outcomes and is tena \n   bf0c6bd S1   feat(data): SQLite schema, tenant-local date util and demo see \n   c04aa11 S1   fix(deps): upgrade @fastify/static 8 -> 11 (clears npm audit:  \n   c0970a7 S1   feat(web): show the issuance preview as soon as a course is se \n   da641f6 S1   feat(api): certificate list with search, filters, sorting and  \n   e578887 S1   feat(scripts): generate 100,000 certificate rows for one tenan \n   e5e8bba S1   feat(api): issuance preview for a course (dry-run of bulk issu \n   ef8790e S1   fix(api): register actor hook and db decorator on the root ins \n   f7d92a1 S2   chore(web): polish and fixes                                   \n   feedbac ?                                                                     <-- MISMATCH\n== ai/completeness-declaration.md : 13 hashes cited\n   29bdcc3 S1   test: acceptance scenarios A1-A7, tenant-local date/DST unit t \n   50122cf S1   docs(ai): decision log - 9 traceable decisions with session, v \n   6b6af19 S1   docs: written-answers.md - Section 6 answers as written by the \n   90ccc8f ?    chore(ai): evidence packager and first complete export of both \n   9f74c15 S1   docs: README - 15 tests, issuance preview in UI/design notes,  \n   a9007bc S1   fix(test): compare preview 'eligible' with outcome 'issued' (l \n   b09c60c S1   docs: README - document the issuance preview endpoint          \n   b3749ef S1   docs: README - one-command startup, actor tokens, A1-A7 reprod \n   bcc1816 S1   test: issuance preview matches bulk issue outcomes and is tena \n   c04aa11 S1   fix(deps): upgrade @fastify/static 8 -> 11 (clears npm audit:  \n   c0970a7 S1   feat(web): show the issuance preview as soon as a course is se \n   e5e8bba S1   feat(api): issuance preview for a course (dry-run of bulk issu \n   f86289b S1   chore: lint/typecheck clean (test typing rule, unchecked index \nmismatches: 1\nautomations calls: 5 failed: 5\nprivate terms in docs: 0",
+ "noOutputTimedOut": false,
+ "cwd": "/Users/[REDACTED: local username]/.openclaw/workspace"
+}
+```
+
+_[omitted: hidden model reasoning (3318 chars) - never shown to the candidate during the session; see ai/completeness-declaration.md]_
+
+### 12:21:22 - seq 336 - ASSISTANT
+```markdown
+All 38 cited hashes resolve to exactly the commits claimed (the one "mismatch" is the word "feedbac" matching my hex regex — not a hash), the `automations` count is right (5 calls, 5 failures), and no private term appears in any document. Committing the documentation.
+```
+
+### 12:21:22 - seq 336 - TOOL CALL `exec` `call_578d268dae5146ecbde96d8e`
+`command`:
+```bash
+cd /Users/[REDACTED: local username]/Documents/certificate-admin-console && git add -A && git -c commit.gpgsign=false commit -q -m "docs(ai): completeness declaration, corrected decision log, agent workspace instructions, README evidence section
+
+- ai/completeness-declaration.md: every AI tool used, timeline with recorded times,
+  deviations from the PRD (packaging after the hour, Section 6 time, heartbeat-triggered
+  run, changed commit hashes), export limitations, Section 6 confirmation
+- ai/decision-log.md: rewritten from the complete transcripts; D2 and D5 corrected
+  (the subagent did browser-test on the dev server; the 401 fix was made by the
+  subagent in one commit); commit ownership per session; hashes are the final ones
+- ai/commit-hash-map.csv: old -> new hash of the 32 re-authored commits, verified tree by tree
+- ai/instructions/agent-workspace-AGENTS.md: the agent's general workspace instructions
+- README: 'AI interaction evidence' section; packaging note made explicit" && git log --oneline | head -2 && git status --short | wc -l | tr -d ' ' && date '+%H:%M:%S'
+```
+
+`timeoutSeconds`:
+```json
+30
+```
+
+### 12:21:22 - seq 336 - TOOL CALL `read` `call_ec35fe3eb34547b1a5918356`
+`path`:
+```json
+"/Users/[REDACTED: local username]/.openclaw/plugin-skills/browser-automation/SKILL.md"
+```
+
+### 12:21:22 - seq 337 - TOOL RESULT `exec` `call_578d268dae5146ecbde96d8e`
+```
+5a93329 docs(ai): completeness declaration, corrected decision log, agent workspace instructions, README evidence section
+90ccc8f chore(ai): evidence packager and first complete export of both agent sessions
+0
+12:21:22
+```
+
+`details`:
+```
+{
+ "status": "completed",
+ "exitCode": 0,
+ "exitSignal": null,
+ "exitReason": "exit",
+ "durationMs": 100,
+ "aggregated": "5a93329 docs(ai): completeness declaration, corrected decision log, agent workspace instructions, README evidence section\n90ccc8f chore(ai): evidence packager and first complete export of both agent sessions\n0\n12:21:22",
+ "noOutputTimedOut": false,
+ "cwd": "/Users/[REDACTED: local username]/.openclaw/workspace"
+}
 ```

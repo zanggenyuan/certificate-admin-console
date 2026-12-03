@@ -26,9 +26,15 @@ was the only AI tool used, (b) that no inline autocomplete was used and (c) that
 written without AI. The candidate's reply, verbatim (S1 transcript): "yeah, write the declaration
 faithfully". The lead takes this as confirmation of all three points.
 
-Non-AI tooling used only for packaging: `openclaw backup sqlite create`,
-`openclaw sessions export-trajectory`, git, and a public GitHub repository created through the
-candidate's logged-in browser and pushed over SSH.
+Non-AI tooling used only for packaging: `openclaw backup sqlite create`, `openclaw sessions
+export-trajectory`, git, and GitHub. The public repository was created through the candidate's
+logged-in browser session (account `zanggenyuan`, as the candidate directed). The push used HTTPS
+with a one-time token from GitHub's device flow (scope: repositories), which the candidate approved
+in that browser at 12:27; the token was deleted after the push. The `gh` CLI was tried first but
+cannot connect from this machine: its TLS check rejects the certificate of the local egress proxy
+that all HTTPS traffic here goes through. The candidate chose to keep the commit author name
+`zhaoyingzhen` (from this machine's global git configuration) together with the personal e-mail
+address.
 
 ## 2. Timeline
 
@@ -53,7 +59,10 @@ The one-hour sitting began with the candidate's first message at **10:58:14**; t
 | 12:01 – 12:11 | Lead: audit of the repository state and of what the native export really contains | S1 |
 | 12:11:26 | Author and committer e-mail of all 32 commits changed before the first push | git |
 | 12:13 – 12:18 | Evidence packager written; first complete export committed (`90ccc8f`, 12:18) | git |
-| from 12:19 | Decision log corrected against the transcripts, this declaration, README evidence notes, final export, repository created and pushed (exact commit times in `git log`) | git |
+| 12:18 – 12:21 | Decision log corrected against the transcripts, this declaration, README evidence notes (`5a93329`, 12:21) | git |
+| 12:22 | Public repository created on GitHub through the candidate's logged-in browser | GitHub |
+| 12:25 – 12:27 | Device-flow authorization for the push approved in that browser | GitHub |
+| from 12:28 | Final export, final evidence commit (exact time in `git log`), push | git |
 
 **Inside the hour:** all implementation, tests, lint/security review, README, the first version of
 the decision log, and the verbatim copy of `written-answers.md`.
@@ -122,8 +131,9 @@ Limitations:
 6. **Images.** One screenshot per session, stored as base64 in a tool result, is replaced by a
    marker.
 7. **Cut-off.** The exports were re-taken immediately before the final evidence commit. The only
-   activity not in them is that commit and the push. To re-take them:
-   `python3 ai/scripts/package_evidence.py` (needs the untracked terms file described in the script).
+   activity not in them is that commit, the push and the deletion of the one-time token. To re-take
+   them: `python3 ai/scripts/package_evidence.py` (needs the untracked terms file described in the
+   script).
 8. **Tool results are as the tools returned them.** Many commands limited their own output with
    `head`, `tail` or `grep`.
 

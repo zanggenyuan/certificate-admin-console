@@ -154,6 +154,8 @@ class Redactor:
         self.terms = terms
         self.count: Counter[str] = Counter()
         self.rules: list[tuple[str, re.Pattern, object]] = [
+            *((f"private text pattern #{index}", re.compile(pattern), _const("[REDACTED: private text]"))
+              for index, pattern in enumerate(terms.get("regexes", []), 1)),
             ("credential: known token format", RE_KNOWN_TOKEN, lambda m: "<redacted>"),
             ("credential: password in URL", RE_URL_CRED, lambda m: m.group(1) + "[REDACTED]:[REDACTED]@"),
             ("credential: secret in key=value", RE_KV, lambda m: m.group(1) + "=[REDACTED: credential]"),
@@ -566,6 +568,9 @@ def main() -> None:
     problems = []
     residual_patterns = []
     for group, values in terms.items():
+        if group == "regexes":
+            residual_patterns += [(pattern, re.compile(pattern)) for pattern in values]
+            continue
         bounded = group in ("local_usernames", "keywords", "third_party_names")
         residual_patterns += [(t, re.compile((r"\b" if bounded else "") + re.escape(t)
                                            + (r"\b" if bounded else ""), re.I)) for t in values]
@@ -600,7 +605,8 @@ def main() -> None:
         writer = csv.writer(handle)
         writer.writerow(["commit", "authored_at", "subject", "session", "commit_command_seen_at"])
         for full, at, subject, alias, best in attributed:
-            writer.writerow([full[:7], iso(at), subject, alias, hms(best[2]) if best else ""])
+            writer.writerow([full[:7], datetime.fromtimestamp(at, TZ).strftime("%Y-%m-%dT%H:%M:%S+08:00"),
+                             subject, alias, hms(best[2]) if best else ""])
     index_rows = []
     for session in SESSIONS:
         alias = session["alias"]
@@ -646,6 +652,7 @@ def main() -> None:
               "| personal e-mail address / domain | the candidate's work e-mail address and its domain |",
               "| third-party e-mail address / domain | the recruiter's e-mail address and its domain |",
               "| third-party name | the recruiter's name |",
+              "| private text pattern | text matched by the untracked patterns (titles and links of the candidate's other browser tabs, which a tab listing exposed) |",
               "| local user name | the macOS account name in paths and in command output |",
               "| personal keyword | a few words from the candidate's private notes that the model's "
               "reasoning had picked up |",

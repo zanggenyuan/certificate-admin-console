@@ -1,6 +1,6 @@
-# S1 - main session (lead agent) - readable transcript (part 1/4)
+# S1 - main session (lead agent) - readable transcript (part 1/5)
 
-Generated 2026-12-03T12:18:09+08:00 by `ai/scripts/package_evidence.py`. Times are Asia/Shanghai (UTC+08:00). Every event of the session is rendered here in order. Nothing is filtered except (a) the model's hidden reasoning blocks, shown as _[omitted …]_, and (b) the narrow redactions counted in `ai/redaction-log.md`.
+Generated 2026-12-03T12:28:55+08:00 by `ai/scripts/package_evidence.py`. Times are Asia/Shanghai (UTC+08:00). Every event of the session is rendered here in order. Nothing is filtered except (a) the model's hidden reasoning blocks, shown as _[omitted …]_, and (b) the narrow redactions counted in `ai/redaction-log.md`.
 
 | Session key | `agent:main:dashboard:b088a3be-b7c2-4060-857a-a631c70784aa` |
 |---|---|
@@ -8,7 +8,7 @@ Generated 2026-12-03T12:18:09+08:00 by `ai/scripts/package_evidence.py`. Times a
 | Tool | OpenClaw agent, WebChat (lead session) |
 | Model (as recorded) | `zai/glm-5.4` |
 | First user message | 2026-12-03T10:58:14+08:00 |
-| Last exported event | 2026-12-03T12:18:09+08:00 |
+| Last exported event | 2026-12-03T12:28:55+08:00 |
 | Source | `ai/sessions/S1-main-transcript.jsonl` (verbatim rows of OpenClaw's session store); native bundle in `ai/sessions/native/S1-main-trajectory/` |
 
 ## Runs (from the native trajectory export)
