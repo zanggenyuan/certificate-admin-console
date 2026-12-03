@@ -24,11 +24,11 @@ export interface ListParams {
  * instant), as required by acceptance scenario A5. `c.id` is always the final tie-breaker so the
  * order is total and deterministic (A6: equal sort keys keep the same relative order).
  */
-const SORT_SQL: Record<SortField, string> = {
-  issueDate: 'c.issued_local_date, c.issued_local_dt',
-  learnerName: 'l.name COLLATE NOCASE',
-  serialNumber: 'c.serial_number',
-  courseTitle: 'co.title COLLATE NOCASE',
+const SORT_SQL: Record<SortField, readonly string[]> = {
+  issueDate: ['c.issued_local_date', 'c.issued_local_dt'],
+  learnerName: ['l.name COLLATE NOCASE'],
+  serialNumber: ['c.serial_number'],
+  courseTitle: ['co.title COLLATE NOCASE'],
 };
 
 const JOIN_SQL = `
@@ -107,8 +107,9 @@ export function certificateFilter(
     clauses.push('c.status = ?');
     values.push(params.status);
   }
+  // The direction must be applied to EVERY column of a multi-column key (issueDate has two).
   const direction = params.order === 'asc' ? 'ASC' : 'DESC';
-  const orderSql = `${SORT_SQL[params.sortBy]} ${direction}, c.id ASC`;
+  const orderSql = [...SORT_SQL[params.sortBy].map((column) => `${column} ${direction}`), 'c.id ASC'].join(', ');
   return { whereSql: clauses.join(' AND '), orderSql, params: values };
 }
 
