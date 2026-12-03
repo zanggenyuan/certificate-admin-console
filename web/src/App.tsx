@@ -5,6 +5,7 @@ import type { ListQuery, MeResponse } from "./api/types";
 import { AppHeader } from "./components/AppHeader";
 import { CertificateList } from "./components/CertificateList";
 import { BulkIssuePanel } from "./components/BulkIssuePanel";
+import { CertificateDetail } from "./components/CertificateDetail";
 
 export type ListFilters = Omit<ListQuery, "page" | "pageSize">;
 
@@ -13,6 +14,7 @@ export function App() {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [meError, setMeError] = useState<unknown>(null);
   const [listVersion, setListVersion] = useState(0);
+  const [openId, setOpenId] = useState<number | null>(null);
   // Shared current search/filter/sort state (written by the list, read by export).
   const filtersRef = useRef<ListFilters>({ search: "", courseId: "", status: "", sortBy: "issueDate", order: "desc" });
 
@@ -42,7 +44,10 @@ export function App() {
       <AppHeader actor={actor} onChange={changeActor} me={me} meError={meError} />
       <main>
         <BulkIssuePanel key={actor.email} onCompleted={refreshList} />
-        <CertificateList key={`list-${actor.email}`} version={listVersion} queryRef={filtersRef} />
+        <CertificateList key={`list-${actor.email}`} version={listVersion} queryRef={filtersRef} onOpen={setOpenId} />
+        {openId !== null && (
+          <CertificateDetail id={openId} onClose={() => setOpenId(null)} onChanged={refreshList} />
+        )}
       </main>
     </div>
   );
