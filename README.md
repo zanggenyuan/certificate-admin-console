@@ -81,6 +81,7 @@ curl -s -H "$ALICE" localhost:3000/api/me
 | `GET /api/health` | liveness (no token) |
 | `GET /api/me` | current actor + tenant (id, name, timezone) |
 | `GET /api/courses` | tenant courses with completed / in-progress / active-certified counts |
+| `GET /api/courses/:id/issuance-preview` | dry-run of bulk issue: every enrolled learner as eligible / already_certified / not_completed (404 for other tenants' courses) |
 | `GET /api/certificates?search=&courseId=&status=&sortBy=&order=&page=&pageSize=` | list; `search` matches learner name **or** serial number; `sortBy` = `issueDate` (default) / `learnerName` / `serialNumber` / `courseTitle`, `order` = `asc` / `desc` (default `desc`); `pageSize` default 20, max 100 |
 | `GET /api/certificates/:id` | detail incl. audit history; 404 for unknown **and** other tenants' ids |
 | `POST /api/certificates/:id/revoke` `{reason?}` | idempotent revocation |
