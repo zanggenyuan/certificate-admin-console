@@ -5,6 +5,7 @@ import { registerDb } from './plugins/db.ts';
 import { registerActorHook } from './plugins/actor.ts';
 import { meRoutes } from './routes/me.ts';
 import { coursesRoutes } from './routes/courses.ts';
+import { certificateRoutes } from './routes/certificates.ts';
 
 export interface BuildAppOptions {
   db: Db;
@@ -40,6 +41,7 @@ export function buildApp(options: BuildAppOptions): FastifyInstance {
   app.get('/api/health', async () => ({ status: 'ok' }));
   app.register(meRoutes());
   app.register(coursesRoutes());
+  app.register(certificateRoutes());
 
   return app;
 }
