@@ -2,7 +2,8 @@ import type { FastifyPluginAsync } from 'fastify';
 import { getCertificate, listAuditEvents, listCertificates, parseListQuery, serializeCertificate } from '../services/certificates.ts';
 import { recordAudit } from '../db/records.ts';
 import { transaction } from '../db/index.ts';
-import { notFound, ValidationError } from '../lib/http.ts';
+import { notFound, parsePositiveInt, ValidationError } from '../lib/http.ts';
+import { bulkIssue } from '../services/bulk-issue.ts';
 
 function parseId(params: unknown): number {
   const raw = (params as { id?: string } | undefined)?.id;
@@ -79,6 +80,25 @@ export function certificateRoutes(): FastifyPluginAsync {
 
       if (outcome.kind === 'not_found') return notFound(reply, 'Certificate not found');
       return { certificate: detail(request.actor, id), alreadyRevoked: outcome.alreadyRevoked };
+    });
+
+    /**
+     * POST /api/certificates/bulk-issue   body { courseId }, header X-Idempotency-Key (or Idempotency-Key,
+     * or idempotencyKey in the body). 201 first run, 200 replay, 409 key reused with another payload.
+     */
+    app.post('/api/certificates/bulk-issue', async (request, reply) => {
+      const body = (request.body ?? {}) as Record<string, unknown>;
+      const headerKey = request.headers['x-idempotency-key'] ?? request.headers['idempotency-key'];
+      const bodyKey = body.idempotencyKey;
+      const key =
+        typeof headerKey === 'string' && headerKey.trim() !== '' ? headerKey.trim()
+        : typeof bodyKey === 'string' && bodyKey.trim() !== '' ? bodyKey.trim()
+        : null;
+      if (!key) throw new ValidationError('Idempotency-Key header (or idempotencyKey in the body) is required', { field: 'idempotencyKey' });
+      const courseId = parsePositiveInt(body.courseId, 'courseId');
+      if (courseId === null) throw new ValidationError('courseId is required', { field: 'courseId' });
+      const result = bulkIssue(app.db, request.actor, { courseId }, key);
+      return reply.code(result.status).send(result.body);
     });
   };
 }
