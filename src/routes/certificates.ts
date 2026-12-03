@@ -1,5 +1,16 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { listCertificates, parseListQuery, serializeCertificate } from '../services/certificates.ts';
+import { getCertificate, listAuditEvents, listCertificates, parseListQuery, serializeCertificate } from '../services/certificates.ts';
+import { recordAudit } from '../db/records.ts';
+import { transaction } from '../db/index.ts';
+import { notFound, ValidationError } from '../lib/http.ts';
+
+function parseId(params: unknown): number {
+  const raw = (params as { id?: string } | undefined)?.id;
+  const id = Number(raw);
+  if (!Number.isInteger(id) || id < 1) throw new ValidationError('id must be a positive integer', { field: 'id' });
+  return id;
+}
+
 
 export function certificateRoutes(): FastifyPluginAsync {
   return async (app) => {
@@ -18,6 +29,56 @@ export function certificateRoutes(): FastifyPluginAsync {
         totalPages: Math.max(1, Math.ceil(totalItems / params.pageSize)),
         tenant: { id: request.actor.tenantId, name: request.actor.tenantName, timezone: request.actor.tenantTimezone },
       };
+    });
+
+    const detail = (actor: { tenantId: string; tenantTimezone: string }, id: number) => {
+      const row = getCertificate(app.db, actor.tenantId, id);
+      if (!row) return null;
+      return {
+        ...serializeCertificate(row),
+        auditEvents: listAuditEvents(app.db, actor.tenantId, id, actor.tenantTimezone),
+      };
+    };
+
+    /** GET /api/certificates/:id — 404 (same body) for unknown ids and other tenants' ids. */
+    app.get('/api/certificates/:id', async (request, reply) => {
+      const certificate = detail(request.actor, parseId(request.params));
+      if (!certificate) return notFound(reply, 'Certificate not found');
+      return { certificate };
+    });
+
+    /**
+     * POST /api/certificates/:id/revoke  { reason?: string }
+     * Idempotent: the first call flips ACTIVE -> REVOKED and writes exactly one audit event;
+     * repeats return the current state with alreadyRevoked=true and write nothing.
+     */
+    app.post('/api/certificates/:id/revoke', async (request, reply) => {
+      const actor = request.actor;
+      const id = parseId(request.params);
+      const body = (request.body ?? {}) as Record<string, unknown>;
+      const reason = typeof body.reason === 'string' && body.reason.trim() ? body.reason.trim().slice(0, 500) : null;
+
+      const outcome = transaction(app.db, (): { kind: 'not_found' } | { kind: 'ok'; alreadyRevoked: boolean } => {
+        const current = getCertificate(app.db, actor.tenantId, id);
+        if (!current) return { kind: 'not_found' };
+        if (current.status === 'REVOKED') return { kind: 'ok', alreadyRevoked: true };
+        const now = new Date();
+        const changed = app.db
+          .prepare(
+            `UPDATE certificates SET status = 'REVOKED', revoked_at_utc = ?, revoked_by_admin_id = ?, revoke_reason = ?
+              WHERE id = ? AND tenant_id = ? AND status = 'ACTIVE'`,
+          )
+          .run(now.toISOString(), actor.adminId, reason, id, actor.tenantId);
+        if (Number(changed.changes) !== 1) throw new Error(`Revocation of certificate ${id} affected ${changed.changes} rows`);
+        recordAudit(app.db, {
+          tenantId: actor.tenantId, certificateId: id, action: 'REVOKED',
+          occurredAt: now, actorAdminId: actor.adminId, details: { reason },
+        });
+        return { kind: 'ok', alreadyRevoked: false };
+      });
+
+      if (outcome.kind === 'not_found') return notFound(reply, 'Certificate not found');
+      return { certificate: detail(request.actor, id), alreadyRevoked: outcome.alreadyRevoked };
     });
   };
 }

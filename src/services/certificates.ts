@@ -2,6 +2,7 @@ import type { Db } from '../types/fastify.d.ts';
 import { many, one } from '../db/index.ts';
 import type { CertificateRow } from '../db/records.ts';
 import { ValidationError, parsePositiveInt } from '../lib/http.ts';
+import { toTenantLocal } from '../lib/tz.ts';
 
 export const SORT_FIELDS = ['issueDate', 'learnerName', 'serialNumber', 'courseTitle'] as const;
 export type SortField = (typeof SORT_FIELDS)[number];
@@ -161,4 +162,43 @@ export function listCertificates(db: Db, tenantId: string, params: ListParams): 
 /** Certificate by id, restricted to the actor's tenant. Undefined for unknown AND cross-tenant ids. */
 export function getCertificate(db: Db, tenantId: string, id: number): CertificateJoinRow | undefined {
   return one<CertificateJoinRow>(db.prepare(`${SELECT_SQL} WHERE c.tenant_id = ? AND c.id = ?`).get(tenantId, id));
+}
+
+export interface AuditEventRow {
+  id: number;
+  action: 'ISSUED' | 'REVOKED';
+  occurred_at_utc: string;
+  actor_email: string | null;
+  details: string | null;
+}
+
+export interface SerializedAuditEvent {
+  id: number;
+  action: 'ISSUED' | 'REVOKED';
+  occurredAtUtc: string;
+  occurredLocalDateTime: string;
+  actorEmail: string | null;
+  details: Record<string, unknown> | null;
+}
+
+/** Chronological audit trail of one certificate (tenant-scoped). */
+export function listAuditEvents(db: Db, tenantId: string, certificateId: number, timezone: string): SerializedAuditEvent[] {
+  const rows = many<AuditEventRow>(
+    db
+      .prepare(
+        `SELECT e.id, e.action, e.occurred_at_utc, a.email AS actor_email, e.details
+           FROM audit_events e LEFT JOIN admins a ON a.id = e.actor_admin_id
+          WHERE e.tenant_id = ? AND e.certificate_id = ?
+          ORDER BY e.id`,
+      )
+      .all(tenantId, certificateId),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    action: row.action,
+    occurredAtUtc: row.occurred_at_utc,
+    occurredLocalDateTime: toTenantLocal(row.occurred_at_utc, timezone).dateTime,
+    actorEmail: row.actor_email,
+    details: row.details ? (JSON.parse(row.details) as Record<string, unknown>) : null,
+  }));
 }
