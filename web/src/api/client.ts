@@ -68,7 +68,13 @@ async function parseError(res: Response): Promise<ApiError> {
   } catch {
     body = undefined;
   }
-  return new ApiError(res.status, body, res.status === 401 ? "unauthorized" : "http");
+  // A 5xx with no JSON envelope is what a dev proxy returns when the API is down.
+  const unreachable = res.status >= 500 && body === undefined;
+  return new ApiError(
+    res.status,
+    body ?? { error: "api_unreachable", message: "The API is unreachable. Check that the backend is running." },
+    res.status === 401 ? "unauthorized" : unreachable ? "network" : "http",
+  );
 }
 
 async function getJson<T>(path: string): Promise<T> {
