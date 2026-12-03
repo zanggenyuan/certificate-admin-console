@@ -17,12 +17,12 @@
     "seed": "tsx scripts/seed.ts",
     "db:reset": "tsx scripts/seed.ts --reset",
     "generate:large": "tsx scripts/generate-large.ts",
-    "start": "npm run start:prod",
-    "start:prod": "node --disable-warning=ExperimentalWarning --import tsx src/server.ts",
+    "start": "node --disable-warning=ExperimentalWarning --import tsx scripts/start.ts",
     "test": "node --import tsx --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w web",
     "lint": "eslint .",
-    "verify": "npm run typecheck && npm run lint && npm run test"
+    "verify": "npm run typecheck && npm run lint && npm run test",
+    "start:server": "node --disable-warning=ExperimentalWarning --import tsx src/server.ts"
   },
   "dependencies": {
     "@fastify/static": "^8.0.0",
