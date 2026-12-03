@@ -1,8 +1,8 @@
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import type { Db } from './types/fastify.d.ts';
 import { ValidationError } from './lib/http.ts';
-import { dbPlugin } from './plugins/db.ts';
-import { actorPlugin } from './plugins/actor.ts';
+import { registerDb } from './plugins/db.ts';
+import { registerActorHook } from './plugins/actor.ts';
 import { meRoutes } from './routes/me.ts';
 import { coursesRoutes } from './routes/courses.ts';
 
@@ -14,8 +14,10 @@ export interface BuildAppOptions {
 /** Builds the Fastify application without listening (used by the server and by tests via inject()). */
 export function buildApp(options: BuildAppOptions): FastifyInstance {
   const app = Fastify({ logger: options.logger ?? false });
-  app.register(dbPlugin(options.db));
-  app.register(actorPlugin());
+  // Applied on the root instance: Fastify hooks/decorators registered inside a child plugin
+  // are encapsulated and would NOT be visible to sibling route plugins.
+  registerDb(app, options.db);
+  registerActorHook(app);
 
   app.setErrorHandler((error: unknown, request, reply) => {
     if (error instanceof ValidationError) {

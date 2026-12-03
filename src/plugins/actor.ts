@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { one } from '../db/index.ts';
 import type { ActorContext } from '../types/fastify.d.ts';
 
@@ -19,8 +19,8 @@ const FIND_ADMIN_BY_TOKEN = `
     FROM admins a JOIN tenants t ON t.id = a.tenant_id
    WHERE a.token = ?`;
 
-export function actorPlugin(): FastifyPluginAsync {
-  return async (app) => {
+export function registerActorHook(app: FastifyInstance): void {
+  {
     app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
       const url = request.url.split('?')[0] ?? '';
       if (!url.startsWith('/api/') || url === '/api/health') return;

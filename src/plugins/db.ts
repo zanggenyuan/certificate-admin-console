@@ -1,9 +1,7 @@
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import type { Db } from '../types/fastify.d.ts';
 
-/** Exposes the SQLite connection as `app.db`. */
-export function dbPlugin(db: Db): FastifyPluginAsync {
-  return async (app) => {
-    app.decorate('db', db);
-  };
+/** Exposes the SQLite connection as `app.db` on the root instance so every route plugin inherits it. */
+export function registerDb(app: FastifyInstance, db: Db): void {
+  app.decorate('db', db);
 }
