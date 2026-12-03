@@ -165,7 +165,16 @@ export function CertificateList({ version, onOpen, queryRef, onExport, exporting
               <tbody className={listQ.loading ? "is-refreshing" : ""}>
                 {data.items.map((cert: Certificate) => (
                   <tr key={cert.id} className="row-click" onClick={() => onOpen(cert.id)}>
-                    <td className="mono">{cert.serialNumber}</td>
+                    <td className="mono">
+                      <button
+                        type="button"
+                        className="linklike"
+                        onClick={(e) => { e.stopPropagation(); onOpen(cert.id); }}
+                        aria-label={`Open certificate ${cert.serialNumber} for ${cert.learner.name}`}
+                      >
+                        {cert.serialNumber}
+                      </button>
+                    </td>
                     <td>{cert.course.title}</td>
                     <td>{cert.learner.name}</td>
                     <td>{cert.issuedLocalDateTime}</td>

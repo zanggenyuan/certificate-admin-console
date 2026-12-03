@@ -16,11 +16,14 @@ export function Modal({ title, onClose, children, wide, footer }: Props) {
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
     ref.current?.focus();
+    // Only the top-most dialog reacts to Esc (nested confirm dialogs stack).
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-      }
+      if (e.key !== "Escape") return;
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      const top = dialogs[dialogs.length - 1];
+      if (top && ref.current && !ref.current.contains(top)) return;
+      e.stopPropagation();
+      onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -30,7 +33,14 @@ export function Modal({ title, onClose, children, wide, footer }: Props) {
   }, [onClose]);
 
   return createPortal(
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        // Ignore clicks on a lower backdrop when another dialog is stacked above.
+        const backdrops = document.querySelectorAll(".modal-backdrop");
+        if (e.target === e.currentTarget && e.currentTarget === backdrops[backdrops.length - 1]) onClose();
+      }}
+    >
       <div
         className={`modal ${wide ? "modal-wide" : ""}`}
         role="dialog"

@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function CertificateDetail({ id, onClose, onChanged }: Props) {
-  const q = useFetch(() => api.certificate(id as number), [id]);
+  const q = useFetch(id === null ? null : () => api.certificate(id), [id]);
   const [confirming, setConfirming] = useState(false);
   const [revoking, setRevoking] = useState(false);
   const [revokeError, setRevokeError] = useState<string | null>(null);

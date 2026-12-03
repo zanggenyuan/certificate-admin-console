@@ -153,3 +153,5 @@ tbody.is-refreshing { opacity: 0.6; }
 .outcomes .data-table td:last-child { white-space: normal; }
 .outcomes .mono { margin-left: 8px; }
 .error-inline { color: var(--danger); margin-left: 8px; }
+
+.linklike { font: inherit; color: var(--primary); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline dotted; }
