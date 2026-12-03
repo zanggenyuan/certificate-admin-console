@@ -15,11 +15,14 @@ const SORTABLE: { key: SortBy; label: string }[] = [
 
 interface Props {
   version: number;
+  onExport: () => void;
+  exporting: boolean;
+  exportError: string | null;
   onOpen: (id: number) => void;
   queryRef: React.MutableRefObject<Omit<ListQuery, "page" | "pageSize">>;
 }
 
-export function CertificateList({ version, onOpen, queryRef }: Props) {
+export function CertificateList({ version, onOpen, queryRef, onExport, exporting, exportError }: Props) {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [courseId, setCourseId] = useState("");
@@ -101,8 +104,18 @@ export function CertificateList({ version, onOpen, queryRef }: Props) {
             <option value="REVOKED">Revoked</option>
           </select>
         </label>
+        <button
+          type="button"
+          className="btn"
+          onClick={onExport}
+          disabled={exporting}
+          title="Export all rows matching the current search, filters and sort as CSV"
+        >
+          {exporting ? "Exporting…" : "Export CSV"}
+        </button>
         {searchInput !== search && <Spinner label="Searching…" />}
       </div>
+      {exportError && <ErrorBox message={`Export failed: ${exportError}`} />}
 
       {listQ.error ? (
         <ErrorBox message={errorLabel(listQ.error)} onRetry={listQ.reload} />

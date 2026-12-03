@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Actor, loadSelectedActor, saveSelectedActor } from "./actors";
-import { api, setActor } from "./api/client";
+import { api, errorLabel, setActor } from "./api/client";
 import type { ListQuery, MeResponse } from "./api/types";
 import { AppHeader } from "./components/AppHeader";
 import { CertificateList } from "./components/CertificateList";
@@ -39,12 +39,40 @@ export function App() {
 
   const refreshList = () => setListVersion((v) => v + 1);
 
+  // CSV export: fetch → blob → object URL (custom auth header rules out a plain link).
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const exportInFlight = useRef(false);
+  const exportCsv = async () => {
+    if (exportInFlight.current) return;
+    exportInFlight.current = true;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const blob = await api.exportCsv(filtersRef.current);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      a.download = `certificates-${actor.tenant.toLowerCase()}-${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      setExportError(errorLabel(err));
+    } finally {
+      exportInFlight.current = false;
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="app">
       <AppHeader actor={actor} onChange={changeActor} me={me} meError={meError} />
       <main>
         <BulkIssuePanel key={actor.email} onCompleted={refreshList} />
-        <CertificateList key={`list-${actor.email}`} version={listVersion} queryRef={filtersRef} onOpen={setOpenId} />
+        <CertificateList key={`list-${actor.email}`} version={listVersion} queryRef={filtersRef} onOpen={setOpenId} onExport={exportCsv} exporting={exporting} exportError={exportError} />
         {openId !== null && (
           <CertificateDetail id={openId} onClose={() => setOpenId(null)} onChanged={refreshList} />
         )}
