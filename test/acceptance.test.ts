@@ -190,3 +190,37 @@ describe('A6 export growth (scaled down)', () => {
     await t.app.close();
   });
 });
+
+describe('issuance preview (dry-run of bulk issue)', () => {
+  let t: TestApp;
+  before(async () => { t = await createTestApp(); });
+  after(async () => { await t.app.close(); });
+
+  it('predicts exactly what bulk issue will do, then reflects the new state; tenant-scoped', async () => {
+    const url = `/api/courses/${EAST_SAFETY}/issuance-preview`;
+    const preview = await t.call('GET', url, ALICE);
+    assert.equal(preview.status, 200);
+    assert.deepEqual(preview.body.summary, { eligible: 4, alreadyCertified: 2, notCompleted: 2, total: 8 });
+
+    const before = t.count('SELECT COUNT(*) AS n FROM certificates');
+    const issued = await t.call('POST', '/api/certificates/bulk-issue', ALICE, { courseId: EAST_SAFETY }, { 'x-idempotency-key': 'preview-1' });
+    assert.equal(issued.status, 201);
+    assert.equal(issued.body.summary.issued, preview.body.summary.eligible, 'eligible in preview == issued');
+    assert.equal(issued.body.summary.skipped, preview.body.summary.alreadyCertified + preview.body.summary.notCompleted);
+    assert.equal(t.count('SELECT COUNT(*) AS n FROM certificates'), before + preview.body.summary.eligible);
+    const outcomeByLearner = Object.fromEntries(
+      issued.body.outcomes.map((o: any) => [o.learnerName, o.outcome === 'skipped' ? o.reason : o.outcome]),
+    );
+    for (const learner of preview.body.learners) assert.equal(outcomeByLearner[learner.learnerName], learner.eligibility);
+
+    const after = await t.call('GET', url, ALICE);
+    assert.deepEqual(after.body.summary, { eligible: 0, alreadyCertified: 6, notCompleted: 2, total: 8 });
+
+    const cross = await t.call('GET', url, BOB);                 // East course as Bob
+    const missing = await t.call('GET', '/api/courses/99999/issuance-preview', BOB);
+    assert.equal(cross.status, 404);
+    assert.deepEqual(cross.body, missing.body, 'non-revealing');
+    assert.equal((await t.call('GET', '/api/courses/abc/issuance-preview', ALICE)).status, 400);
+    assert.equal((await t.call('GET', url)).status, 401);
+  });
+});
