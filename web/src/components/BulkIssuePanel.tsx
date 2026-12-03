@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { api, ApiError, errorLabel } from "../api/client";
-import type { BulkIssueResponse, BulkOutcome, Course, OutcomeType } from "../api/types";
-import { useFetch } from "../hooks/useFetch";
+import type { BulkIssueResponse, BulkOutcome, Course, Eligibility, IssuancePreview, OutcomeType } from "../api/types";
+import { useFetch, type FetchState } from "../hooks/useFetch";
 import { ErrorBox, Spinner } from "./Spinner";
 
 interface Props {
@@ -27,6 +27,8 @@ const REASON_LABEL: Record<string, string> = {
 export function BulkIssuePanel({ onCompleted }: Props) {
   const coursesQ = useFetch(() => api.courses(), []);
   const [courseId, setCourseId] = useState("");
+  // Shown as soon as a course is picked: who would be issued / skipped, before confirming.
+  const previewQ = useFetch(courseId ? () => api.issuancePreview(Number(courseId)) : null, [courseId]);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [outcomeFilter, setOutcomeFilter] = useState<OutcomeType | "all">("all");
   const keyRef = useRef<string | null>(null);
@@ -40,6 +42,7 @@ export function BulkIssuePanel({ onCompleted }: Props) {
       setPhase({ kind: "done", result });
       keyRef.current = null;
       onCompleted();
+      previewQ.reload(); // eligibility changed: refresh the preview for the next run
     } catch (err) {
       const retryable =
         err instanceof ApiError && (err.kind === "network" || err.status >= 500 || err.status === 408);
@@ -116,6 +119,10 @@ export function BulkIssuePanel({ onCompleted }: Props) {
         />
       )}
 
+      {courseId !== "" && phase.kind !== "done" && (
+        <PreviewTable preview={previewQ} courseId={Number(courseId)} />
+      )}
+
       {phase.kind === "done" && (
         <OutcomeTable outcomes={phase.result.outcomes} filter={outcomeFilter} onFilter={setOutcomeFilter} />
       )}
@@ -167,6 +174,61 @@ function OutcomeTable({ outcomes, filter, onFilter }: {
                   {o.error && <span className="error-inline">{o.error}</span>}
                   {!o.reason && !o.serialNumber && !o.error && "—"}
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const ELIGIBILITY_LABEL: Record<Eligibility, string> = {
+  eligible: "Will be issued",
+  already_certified: "Skipped — already certified",
+  not_completed: "Skipped — course not completed",
+};
+
+/** Learners of the selected course and what bulk issue would do to each of them. */
+function PreviewTable({ preview, courseId }: { preview: FetchState<IssuancePreview>; courseId: number }) {
+  // Data of a previously selected course may still be in state while the new one loads.
+  const data = preview.data && preview.data.course.id === courseId ? preview.data : null;
+  if (preview.error !== null && !data) return <ErrorBox message={errorLabel(preview.error)} onRetry={preview.reload} />;
+  if (!data) return <Spinner label="Checking learners…" />;
+  const { summary, learners } = data;
+  return (
+    <div className="outcomes">
+      <p className="muted" role="status">
+        {summary.eligible} eligible to issue · {summary.alreadyCertified} already certified · {summary.notCompleted} not
+        completed
+        {summary.eligible === 0 && " — issuing now would only report skips."}
+      </p>
+      <div className="table-wrap">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Learner</th>
+              <th>Enrollment</th>
+              <th>On issue</th>
+              <th>Active certificate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {learners.length === 0 && (
+              <tr>
+                <td colSpan={4} className="muted">This course has no enrollments.</td>
+              </tr>
+            )}
+            {learners.map((l) => (
+              <tr key={l.learnerId}>
+                <td>{l.learnerName}</td>
+                <td>{l.enrollmentStatus === "COMPLETED" ? "Completed" : "In progress"}</td>
+                <td>
+                  <span className={`badge ${l.eligibility === "eligible" ? "badge-issued" : "badge-skipped"}`}>
+                    {ELIGIBILITY_LABEL[l.eligibility]}
+                  </span>
+                </td>
+                <td>{l.activeSerialNumber ? <span className="mono">{l.activeSerialNumber}</span> : "—"}</td>
               </tr>
             ))}
           </tbody>

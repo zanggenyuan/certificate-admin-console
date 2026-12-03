@@ -3,6 +3,7 @@ import type {
   BulkIssueResponse,
   CertificateDetail,
   Course,
+  IssuancePreview,
   ListQuery,
   ListResponse,
   MeResponse,
@@ -107,6 +108,7 @@ export const api = {
   health: () => getJson<{ status: string }>("/health"),
   me: () => getJson<MeResponse>("/me"),
   courses: () => getJson<{ items: Course[] }>("/courses"),
+  issuancePreview: (courseId: number) => getJson<IssuancePreview>(`/courses/${courseId}/issuance-preview`),
 
   certificates(query: ListQuery): Promise<ListResponse> {
     return getJson<ListResponse>(

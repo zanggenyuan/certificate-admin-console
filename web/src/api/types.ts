@@ -98,3 +98,21 @@ export interface BulkIssueResponse {
   summary: { issued: number; skipped: number; failed: number; total: number };
   outcomes: BulkOutcome[];
 }
+
+export type Eligibility = "eligible" | "already_certified" | "not_completed";
+
+export interface PreviewLearner {
+  learnerId: number;
+  learnerName: string;
+  enrollmentStatus: "COMPLETED" | "IN_PROGRESS";
+  eligibility: Eligibility;
+  activeCertificateId: number | null;
+  activeSerialNumber: string | null;
+}
+
+/** Dry-run of bulk issue for one course (GET /api/courses/:id/issuance-preview). */
+export interface IssuancePreview {
+  course: { id: number; title: string };
+  summary: { eligible: number; alreadyCertified: number; notCompleted: number; total: number };
+  learners: PreviewLearner[];
+}
