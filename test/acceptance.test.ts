@@ -66,7 +66,6 @@ describe('acceptance scenarios', () => {
   });
 
   it('A2 retry safety: same key sequential and concurrent = one logical operation', async () => {
-    const before = totals();
     const first = await t.call('POST', '/api/certificates/bulk-issue', ALICE, { courseId: EAST_SAFETY }, { 'x-idempotency-key': 'op-1' });
     assert.equal(first.status, 201);
     assert.equal(first.body.operation.replayed, false);
@@ -186,7 +185,7 @@ describe('A6 export growth (scaled down)', () => {
     assert.equal(rows.length, 200, 'names 010-019 x 20 learners each: every matching row is exported');
     assert(rows.every((r) => r.includes(',EAST-')), 'tenant isolation on export');
     const cells = rows.map((r) => r.split(','));
-    for (let i = 1; i < cells.length; i += 1) assert(cells[i].slice(3).join(',') >= cells[i - 1].slice(3).join(','), 'ordered by tenant-local date/time');
+    for (let i = 1; i < cells.length; i += 1) assert(cells[i]!.slice(3).join(',') >= cells[i - 1]!.slice(3).join(','), 'ordered by tenant-local date/time');
     assert(elapsed < 10_000);
     await t.app.close();
   });
