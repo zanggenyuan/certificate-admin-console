@@ -232,6 +232,38 @@ web/                         React app (Vite)        test/     node --test suite
 ai/                          AI interaction evidence  written-answers.md  Section 6 (no AI)
 ```
 
+## AI interaction evidence (PRD section 5)
+
+Read `ai/completeness-declaration.md` first. It lists every AI tool used, the timeline, the
+deviations from the PRD (packaging after the hour, the time Section 6 took) and the limitations of
+the exports.
+
+```
+ai/
+  sessions/S1-main-transcript.jsonl                 lead session: every event, in order
+  sessions/S1-main-session-part*.md                  the same, rendered for reading
+  sessions/S2-frontend-subagent-transcript.jsonl     frontend subagent spawned by the lead
+  sessions/S2-frontend-subagent-session-part*.md
+  sessions/native/*-trajectory/                     OpenClaw's native export-trajectory bundles
+  session-index.csv                                 one row per session
+  commit-session-map.csv                            every commit -> the AI session that made it
+  commit-hash-map.csv                               old -> new hash after the author-e-mail change
+  decision-log.md                                   accepted / corrected / trade-off decisions
+  completeness-declaration.md                       tools, timeline, deviations, limitations
+  redaction-log.md                                  what was replaced or omitted, with counts
+  frontend-subagent-task.md                         the task given to the subagent
+  instructions/agent-workspace-AGENTS.md            the agent's general workspace instructions
+  scripts/package_evidence.py                       regenerates the exports from the session store
+written-answers.md                                Section 6 answers, copied verbatim (no AI)
+AGENTS.md                                         project rules for AI agents, in git since the first commit
+```
+
+The transcripts are complete for user prompts, visible assistant messages, tool calls (commands
+and file contents) and tool results. Hidden model reasoning is omitted and a narrow set of private
+terms is redacted; both are counted per file in `ai/redaction-log.md`. Commit hashes quoted in the
+transcripts differ from the repository because the author e-mail of all commits was changed before
+the first push (`ai/commit-hash-map.csv`).
+
 ## Known defects, limitations and unfinished work
 
 * **`node:sqlite` is experimental** in Node 24 (stability "release candidate"). It is isolated
@@ -251,9 +283,9 @@ ai/                          AI interaction evidence  written-answers.md  Sectio
   dataset separate, or `npm run db:reset` to restore it.
 * **The issuance preview is advisory** (a point-in-time dry run, not a reservation); the operation
   re-evaluates eligibility when it executes.
-* AI-interaction evidence under `ai/` was packaged after the 60-minute build window at the
-  candidate's direction; the timeline and export limitations are declared in
-  `ai/completeness-declaration.md`.
+* **Packaging was done after the 60-minute build window**, at the candidate's direction. This
+  departs from PRD section 1; the timeline, the other deviations and the export limitations are
+  stated in `ai/completeness-declaration.md`.
 
 Nothing from the required product scope (list, bulk issue, detail/revocation/audit, CSV export,
 demo data, generator, one-command start) is missing.

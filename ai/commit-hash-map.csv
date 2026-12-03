@@ -1,0 +1,33 @@
+old_commit,new_commit,authored_at,subject,session
+d00552c,87642bd,2026-12-03T11:07:18+08:00,"chore: scaffold Fastify + SQLite backend, React/Vite workspace, tooling",S1
+fc64503,95958c6,2026-12-03T11:09:49+08:00,"feat(web): app shell, actor selector and typed API client",S2
+5290427,bf0c6bd,2026-12-03T11:09:49+08:00,"feat(data): SQLite schema, tenant-local date util and demo seed",S1
+abb31f5,7242cb6,2026-12-03T11:09:49+08:00,chore: lint web sources (scaffold wrongly ignored web/src),S1
+854cf2a,39325fa,2026-12-03T11:09:53+08:00,"feat(web): certificate list with search, filters, sorting, pagination and loading/empty/error states",S2
+d4b3789,3de1769,2026-12-03T11:10:40+08:00,feat(web): certificate detail with revoke confirmation and audit history,S2
+c2e48e9,5ebdb75,2026-12-03T11:10:47+08:00,"feat(web): bulk issue panel with disabled duplicate submission, status and per-learner outcomes",S2
+4dd9964,4439a71,2026-12-03T11:10:58+08:00,feat(web): CSV export preserving current search and sort,S2
+61b5fef,6f5f80f,2026-12-03T11:10:59+08:00,"feat(api): actor token -> tenant scoping, /api/me and /api/courses",S1
+b0c8da1,5011e56,2026-12-03T11:11:16+08:00,chore(web): polish and fixes,S2
+f9cdd82,ef8790e,2026-12-03T11:11:21+08:00,fix(api): register actor hook and db decorator on the root instance,S1
+2b7b6ab,da641f6,2026-12-03T11:12:50+08:00,"feat(api): certificate list with search, filters, sorting and pagination",S1
+a2d58a0,944a6c7,2026-12-03T11:13:04+08:00,fix(api): apply the sort direction to every column of the issueDate sort key,S1
+e5b480e,b63ea2e,2026-12-03T11:13:46+08:00,"feat(api): certificate detail, audit trail and idempotent revocation",S1
+4c10599,0f106d7,2026-12-03T11:14:18+08:00,feat(api): bulk issue with idempotency keys and per-learner outcomes,S1
+9a18c8b,15540fd,2026-12-03T11:15:08+08:00,feat(api): streaming CSV export preserving search and sort,S1
+49cdeca,e578887,2026-12-03T11:15:56+08:00,"feat(scripts): generate 100,000 certificate rows for one tenant",S1
+4ae8a17,93a43a7,2026-12-03T11:17:26+08:00,feat(startup): one-command start serving API + built React app,S1
+aa71c63,f7d92a1,2026-12-03T11:20:46+08:00,chore(web): polish and fixes,S2
+100354c,8ddb15b,2026-12-03T11:22:07+08:00,chore(web): polish and fixes,S2
+349d481,29bdcc3,2026-12-03T11:26:01+08:00,"test: acceptance scenarios A1-A7, tenant-local date/DST unit tests, CSV escaping",S1
+94ee7e7,f86289b,2026-12-03T11:26:18+08:00,"chore: lint/typecheck clean (test typing rule, unchecked index, unused var)",S1
+3654a91,c04aa11,2026-12-03T11:26:55+08:00,fix(deps): upgrade @fastify/static 8 -> 11 (clears npm audit: path traversal / route guard bypass advisories),S1
+7e357f0,b3749ef,2026-12-03T11:27:46+08:00,"docs: README - one-command startup, actor tokens, A1-A7 reproduction, 100k generator, design notes, known defects",S1
+f15067c,e5e8bba,2026-12-03T11:47:17+08:00,feat(api): issuance preview for a course (dry-run of bulk issue),S1
+cebec83,c0970a7,2026-12-03T11:47:51+08:00,feat(web): show the issuance preview as soon as a course is selected,S1
+0578641,b09c60c,2026-12-03T11:48:36+08:00,docs: README - document the issuance preview endpoint,S1
+cbb4bf2,bcc1816,2026-12-03T11:48:55+08:00,test: issuance preview matches bulk issue outcomes and is tenant-scoped,S1
+29c6e4b,a9007bc,2026-12-03T11:49:14+08:00,fix(test): compare preview 'eligible' with outcome 'issued' (label mismatch in the new test),S1
+e5e975f,9f74c15,2026-12-03T11:50:45+08:00,"docs: README - 15 tests, issuance preview in UI/design notes, advisory-preview + evidence-timeline notes",S1
+888eb32,50122cf,2026-12-03T11:51:41+08:00,"docs(ai): decision log - 9 traceable decisions with session, verification evidence and commits",S1
+d82d276,6b6af19,2026-12-03T11:55:36+08:00,"docs: written-answers.md - Section 6 answers as written by the candidate (verbatim, unedited)",S1
