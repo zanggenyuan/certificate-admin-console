@@ -38,7 +38,7 @@ const JOIN_SQL = `
     JOIN courses co  ON co.id = c.course_id  AND co.tenant_id = c.tenant_id
     LEFT JOIN admins ra ON ra.id = c.revoked_by_admin_id`;
 
-const SELECT_SQL = `
+export const SELECT_SQL = `
   SELECT c.*, l.name AS learner_name, co.title AS course_title, ra.email AS revoked_by_email${JOIN_SQL}`;
 
 const COUNT_SQL = `SELECT COUNT(*) AS n${JOIN_SQL}`;
