@@ -64,6 +64,15 @@ interface EnrollmentRow {
   active_serial: string | null;
 }
 
+export type Eligibility = 'eligible' | 'already_certified' | 'not_completed';
+
+/** The single eligibility rule shared by the dry-run preview and the real bulk issue. */
+export function eligibilityOf(enrollment: Pick<EnrollmentRow, 'status' | 'active_cert_id'>): Eligibility {
+  if (enrollment.status !== 'COMPLETED') return 'not_completed';
+  if (enrollment.active_cert_id !== null) return 'already_certified';
+  return 'eligible';
+}
+
 // Every enrollment of the course with the learner's ACTIVE certificate for that course (if any).
 const ENROLLMENTS_SQL = `
   SELECT l.id AS learner_id, l.name AS learner_name, e.status,
@@ -134,12 +143,13 @@ export function bulkIssue(db: Db, actor: ActorContext, payload: BulkIssueRequest
     const outcomes: LearnerOutcome[] = [];
     for (const enrollment of enrollments) {
       const base = { learnerId: enrollment.learner_id, learnerName: enrollment.learner_name };
-      if (enrollment.status !== 'COMPLETED') {
+      const eligibility = eligibilityOf(enrollment);
+      if (eligibility === 'not_completed') {
         outcomes.push({ ...base, outcome: 'skipped', reason: 'not_completed' });
         continue;
       }
-      if (enrollment.active_cert_id !== null) {
-        outcomes.push({ ...base, outcome: 'skipped', reason: 'already_certified', certificateId: enrollment.active_cert_id, serialNumber: enrollment.active_serial ?? undefined });
+      if (eligibility === 'already_certified') {
+        outcomes.push({ ...base, outcome: 'skipped', reason: 'already_certified', certificateId: enrollment.active_cert_id!, serialNumber: enrollment.active_serial ?? undefined });
         continue;
       }
       try {
@@ -179,4 +189,52 @@ export function bulkIssue(db: Db, actor: ActorContext, payload: BulkIssueRequest
     return { status: 404, body: { error: 'not_found', message: 'Course not found' } };
   }
   return { status: outcome.kind === 'replay' ? 200 : 201, body: toResponse(outcome.operation, outcome.kind === 'replay') };
+}
+
+export interface PreviewLearner {
+  learnerId: number;
+  learnerName: string;
+  enrollmentStatus: 'COMPLETED' | 'IN_PROGRESS';
+  eligibility: Eligibility;
+  activeCertificateId: number | null;
+  activeSerialNumber: string | null;
+}
+
+export interface IssuancePreview {
+  course: { id: number; title: string };
+  summary: { eligible: number; alreadyCertified: number; notCompleted: number; total: number };
+  learners: PreviewLearner[];
+}
+
+/**
+ * Dry-run of bulk issue for one course, shown to the admin before they confirm. Uses the same
+ * query and the same eligibility rule as bulkIssue(), so the preview is what the operation will do
+ * (unless data changes in between; the operation itself always re-evaluates).
+ * Returns null when the course is unknown or belongs to another tenant.
+ */
+export function previewBulkIssue(db: Db, tenantId: string, courseId: number): IssuancePreview | null {
+  const course = one<{ id: number; title: string }>(
+    db.prepare('SELECT id, title FROM courses WHERE id = ? AND tenant_id = ?').get(courseId, tenantId),
+  );
+  if (!course) return null;
+  const enrollments = many<EnrollmentRow>(db.prepare(ENROLLMENTS_SQL).all(tenantId, course.id));
+  const learners: PreviewLearner[] = enrollments.map((enrollment) => ({
+    learnerId: enrollment.learner_id,
+    learnerName: enrollment.learner_name,
+    enrollmentStatus: enrollment.status === 'COMPLETED' ? 'COMPLETED' : 'IN_PROGRESS',
+    eligibility: eligibilityOf(enrollment),
+    activeCertificateId: enrollment.active_cert_id,
+    activeSerialNumber: enrollment.active_serial,
+  }));
+  const count = (eligibility: Eligibility) => learners.filter((learner) => learner.eligibility === eligibility).length;
+  return {
+    course,
+    summary: {
+      eligible: count('eligible'),
+      alreadyCertified: count('already_certified'),
+      notCompleted: count('not_completed'),
+      total: learners.length,
+    },
+    learners,
+  };
 }

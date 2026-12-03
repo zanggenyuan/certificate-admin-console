@@ -1,5 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { many } from '../db/index.ts';
+import { notFound, ValidationError } from '../lib/http.ts';
+import { previewBulkIssue } from '../services/bulk-issue.ts';
 
 interface CourseCountsRow {
   id: number;
@@ -39,6 +41,19 @@ export function coursesRoutes(): FastifyPluginAsync {
           },
         })),
       };
+    });
+
+    /**
+     * GET /api/courses/:id/issuance-preview — dry-run of bulk issue for the course (tenant-scoped):
+     * every enrolled learner with eligible | already_certified | not_completed.
+     * 404 (same body as "not found") for unknown and other tenants' courses.
+     */
+    app.get('/api/courses/:id/issuance-preview', async (request, reply) => {
+      const id = Number((request.params as { id?: string }).id);
+      if (!Number.isInteger(id) || id < 1) throw new ValidationError('id must be a positive integer', { field: 'id' });
+      const preview = previewBulkIssue(app.db, request.actor.tenantId, id);
+      if (!preview) return notFound(reply, 'Course not found');
+      return preview;
     });
   };
 }
